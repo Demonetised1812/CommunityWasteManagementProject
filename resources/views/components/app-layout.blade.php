@@ -1,12 +1,21 @@
+@props(['title' => 'Authentication'])
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Reporting Page</title>
+
+    <title>{{ $title }}</title>
+
+    @vite('resources/css/app.css')
 </head>
-<body>
-    <h1>Reporting</h1>
+
+<body class="min-h-dvh  bg-green-50">
+
+    <x-sidebar/>
+    <x-bottom-nav/>
+
 </body>
 </html>
