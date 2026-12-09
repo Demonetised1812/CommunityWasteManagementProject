@@ -1,4 +1,4 @@
-@props(['title' => 'Authentication'])
+@props(['title' => 'Dashboard'])
 
 <!DOCTYPE html>
 <html lang="en">
@@ -12,10 +12,35 @@
     @vite('resources/css/app.css')
 </head>
 
-<body class="min-h-dvh  bg-green-50">
+<body class="min-h-dvh bg-green-50">
 
-    <x-sidebar/>
-    <x-bottom-nav/>
+    <div class="flex min-h-dvh">
+
+        <x-sidebar />
+
+        <div class="flex-1 min-w-0">
+
+            <!-- Mobile Header -->
+            <header class="md:hidden bg-white shadow-sm p-5 text-center">
+
+                <h1 class="text-xl font-bold text-green-900">
+                    Recycling App
+                </h1>
+
+            </header>
+
+            <!-- Main Page Content -->
+            <main class="p-4 sm:p-6 pb-24 md:pb-6">
+
+                {{ $slot }}
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <x-bottom-nav />
 
 </body>
 </html>
