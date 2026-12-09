@@ -1,23 +1,10 @@
-<aside class="hidden md:flex flex-col w-64 min-h-screen bg-green-800 text-white p-5">
+<aside class="sidebar">
+    <x-brand />
 
-    <h1 class="text-2xl font-bold mb-10">
-        Community Waste Management Web App
-    </h1>
+    <x-primary-nav />
 
-    <nav class="flex flex-col gap-4">
-
-        <a href="{{ route('home') }}">
-            Home
-        </a>
-
-        <a href="{{ route('recycling.index') }}">
-            Recycling
-        </a>
-
-        <a href="{{ route('report.index') }}">
-            Reports
-        </a>
-
-    </nav>
-
+    <div class="sidebar-location">
+        <x-icon name="pin" />
+        <span>Desa Mentari</span>
+    </div>
 </aside>

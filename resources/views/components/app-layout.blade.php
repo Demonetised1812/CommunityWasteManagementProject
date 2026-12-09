@@ -1,46 +1,43 @@
-@props(['title' => 'Dashboard'])
+@props(['title' => 'Overview'])
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-
-    <title>{{ $title }}</title>
-
-    @vite('resources/css/app.css')
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Mentari Waste</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
 
-<body class="min-h-dvh bg-green-50">
-
-    <div class="flex min-h-dvh">
-
+    <div class="app-shell">
         <x-sidebar />
 
-        <div class="flex-1 min-w-0">
-
-            <!-- Mobile Header -->
-            <header class="md:hidden bg-white shadow-sm p-5 text-center">
-
-                <h1 class="text-xl font-bold text-green-900">
-                    Recycling App
-                </h1>
-
+        <div class="app-body">
+            <header class="top-bar">
+                <div class="top-bar-inner">
+                    <div class="mobile-brand"><x-brand /></div>
+                    <div class="breadcrumb">
+                        <a href="{{ route('home') }}">Desa Mentari</a>
+                        <x-icon name="chevron" />
+                        <span>{{ $title }}</span>
+                    </div>
+                    <div class="top-bar-actions">
+                        <span class="sample-label">Sample data</span>
+                        <a href="{{ route('login') }}" class="button button-secondary button-small">
+                            <x-icon name="user" /> Sign in
+                        </a>
+                    </div>
+                </div>
             </header>
 
-            <!-- Main Page Content -->
-            <main class="p-4 sm:p-6 pb-24 md:pb-6">
-
+            <main class="workspace" id="main-content">
                 {{ $slot }}
-
             </main>
-
         </div>
-
     </div>
 
     <x-bottom-nav />
-
 </body>
 </html>

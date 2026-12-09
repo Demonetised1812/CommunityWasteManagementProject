@@ -1,24 +1,29 @@
-@props(['title' => 'Authentication'])
+@props(['title'])
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-
-    <title>{{ $title }}</title>
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Mentari Waste</title>
     @vite('resources/css/app.css')
 </head>
-
-<body class="min-h-dvh flex items-center justify-center bg-green-50 p-4 sm:p-6">
-
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 sm:p-8">
-
-        {{ $slot }}
-
+<body class="auth-body">
+    <div class="auth-split">
+        <aside class="auth-side">
+            <x-brand />
+            <div class="auth-context">
+                <x-icon name="pin" />
+                <p>Desa Mentari</p>
+                <strong>Waste reporting and recycling for residents.</strong>
+            </div>
+        </aside>
+        <main class="auth-main">
+            <div class="auth-content">
+                <a href="{{ route('home') }}" class="auth-back"><x-icon name="back" /> Back to overview</a>
+                {{ $slot }}
+            </div>
+        </main>
     </div>
-
 </body>
 </html>

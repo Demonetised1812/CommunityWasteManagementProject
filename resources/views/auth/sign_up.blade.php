@@ -1,66 +1,25 @@
-<x-auth-layout title="register page">
-    <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-900 mb-2">
-        Register
-    </h1>
+<x-auth-layout title="Create an account">
+    <h1>Create an account</h1>
+    <p class="auth-description">Set up your household profile for Desa Mentari.</p>
 
-    <p class="text-center text-gray-500 mb-6">
-        Welcome! Please register your account
-    </p>
+    <p class="form-notice" id="register-preview">Registration is unavailable in this preview.</p>
 
-    <form class="flex flex-col gap-4">
-        <div>
-            <label for="house_num" class="block font-medium mb-1">
-                House Number
-            </label>
+    <fieldset class="auth-fields" aria-describedby="register-preview">
+        <legend class="sr-only">New account details</legend>
+        <label class="field">
+            <span>House number</span>
+            <input type="text" placeholder="e.g. A-12">
+        </label>
+        <label class="field">
+            <span>Email</span>
+            <input type="email" placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label class="field">
+            <span>Password</span>
+            <input type="password" placeholder="Choose a password" autocomplete="new-password">
+        </label>
+        <button type="button" class="button button-primary" disabled>Create account</button>
+    </fieldset>
 
-            <input id="house_num" 
-                   type="text" 
-                   placeholder="Please enter your house number" 
-                   required
-                   class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-500">
-        </div>
-
-        <div>
-            <label for="email" class="block font-medium mb-1">
-                Email
-            </label>
-
-            <input id="email" 
-                    type="text" 
-                    placeholder="Please enter your email" 
-                    required
-                    class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-500">
-        </div>
-
-        <div>
-            <label for="password" class="block font-medium mb-1">
-                Password
-            </label>
-
-            <input id="password" 
-                   type="password" 
-                   placeholder="Please enter your password" 
-                   required
-                   class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-500">
-        </div>
-            
-        <button type="submit"
-                class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg p-3 cursor-pointer transition-colors">
-            Submit
-        </button>
-    </form>
-
-    <div class="flex items-center gap-4 my-5">
-        <hr class="flex-1 border-gray-300">
-        <span class="text-gray-500">or</span>
-        <hr class="flex-1 border-gray-300">
-    </div>
-
-    <h4 class="text-center text-sm text-gray-600">
-        Already have an account? 
-        <a href="{{ route('login') }}" 
-           class="text-green-700 font-semibold hover:underline">
-            Login
-        </a>
-    </h4>
+    <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
 </x-auth-layout>

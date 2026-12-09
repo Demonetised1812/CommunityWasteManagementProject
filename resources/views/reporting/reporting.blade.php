@@ -1,41 +1,24 @@
-<x-app-layout title="reporting">
-    <div class="space-y-6">
+@php
+    $demo = require resource_path('views/preview-data.php');
+    $reports = collect($reports ?? $demo['reports']);
+    $resolved = $reports->filter(fn ($report) => strtolower(data_get($report, 'status', '')) === 'resolved')->count();
+@endphp
 
-        <!-- Report Statistics -->
-        <div class="grid grid-cols-2 gap-4">
+<x-app-layout title="Reports">
+    <x-page-heading title="Waste reports" description="Follow reports from shared bins and disposal areas.">
+        <x-slot:actions>
+            <button type="button" class="button button-primary" data-dialog-open="new-report">
+                <x-icon name="plus" /> Report waste
+            </button>
+        </x-slot:actions>
+    </x-page-heading>
 
-            <div class="bg-white rounded-2xl shadow-sm p-5">
-                <h3 class="text-gray-500 text-sm">
-                    Active Reports Filed
-                </h3>
+    <section class="metrics" aria-label="Report totals">
+        <x-metric label="Reports filed" :value="$reports->count()" caption="All sample reports" icon="reports" />
+        <x-metric label="Open reports" :value="$reports->count() - $resolved" caption="Pending or in progress" icon="clock" tone="amber" />
+        <x-metric label="Resolved" :value="$resolved" caption="Marked as resolved" icon="check" tone="violet" />
+    </section>
 
-                <p class="text-3xl font-bold text-green-900 mt-2">
-                    5
-                </p>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-sm p-5">
-                <h3 class="text-gray-500 text-sm">
-                    Total Reports Resolved
-                </h3>
-
-                <p class="text-3xl font-bold text-green-900 mt-2">
-                    0
-                </p>
-            </div>
-
-        </div>
-
-        <!-- Make New Report Button -->
-        <a href="{{ route('report.create') }}"
-           class="block bg-green-700 hover:bg-green-800 text-white text-center font-semibold rounded-xl p-4">
-
-            + Make New Report
-
-        </a>
-
-        <!-- Reports Table -->
-        <x-recent-reports />
-
-    </div>
+    <x-recent-reports :reports="$reports" :filterable="true" />
+    <x-workflow-preview type="report" />
 </x-app-layout>

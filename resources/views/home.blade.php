@@ -1,80 +1,55 @@
-<x-app-layout title="home">
-    <div class="max-w-5xl mx-auto space-y-6">
+@php
+    $demo = require resource_path('views/preview-data.php');
+    $records = collect($demo['recycling']);
+    $reports = collect($demo['reports']);
+    $verifiedWeight = $records->where('status', 'Verified')->sum('weight');
+    $reportCounts = $reports->countBy('status');
+    $resolved = $reportCounts->get('Resolved', 0);
+    $resolutionRate = $reports->isNotEmpty() ? round(100 * $resolved / $reports->count()) : 0;
+@endphp
 
-        <!-- Welcome Message -->
-        <div>
-            <h2 class="text-xl sm:text-3xl font-bold text-green-900">
-                Welcome back, A-12!
-            </h2>
+<x-app-layout title="Overview">
+    <x-page-heading title="Community overview" description="Track your household’s recycling and follow reports around Desa Mentari.">
+        <x-slot:actions>
+            <button type="button" class="button button-secondary" data-dialog-open="new-recycling">
+                <x-icon name="recycle" /> Log recycling
+            </button>
+            <button type="button" class="button button-primary" data-dialog-open="new-report">
+                <x-icon name="plus" /> Report waste
+            </button>
+        </x-slot:actions>
+    </x-page-heading>
 
-            <p class="text-sm text-gray-500 mt-1">
-                Here's your recycling progress.
-            </p>
-        </div>
+    <section class="metrics" aria-label="Household snapshot">
+        <x-metric label="Verified recycling" :value="number_format($verifiedWeight, 1)" unit="kg" caption="Confirmed drop-off weight" icon="recycle" />
+        <x-metric label="Reward balance" :value="'RM '.number_format($demo['reward'], 2)" caption="Sample household balance" icon="wallet" tone="violet" />
+        <x-metric label="Recycling drop-offs" :value="$records->count()" caption="Verified and pending entries" icon="layers" tone="amber" />
+    </section>
 
-        <!-- Statistics Cards -->
-        <div class="grid grid-cols-2 gap-4">
-
-            <!-- Total Recycled -->
-            <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6">
-
-                <h3 class="text-sm sm:text-base text-gray-500">
-                    Total Recycled
-                </h3>
-
-                <p class="text-2xl sm:text-4xl font-bold text-green-900 mt-3">
-                    24.5
-                    <span class="text-sm font-medium">
-                        kg
-                    </span>
-                </p>
-
+    <div class="overview-grid">
+        <x-material-breakdown :records="$records" />
+        <section class="report-summary" aria-labelledby="report-summary-title">
+            <div class="report-summary-heading">
+                <div>
+                    <h2 id="report-summary-title">Report status</h2>
+                    <p>{{ $reports->count() }} waste reports</p>
+                </div>
+                <a class="summary-link" href="{{ route('report.index') }}" aria-label="View reports"><x-icon name="arrow" /></a>
             </div>
-
-            <!-- Total Rewards -->
-            <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6">
-
-                <h3 class="text-sm sm:text-base text-gray-500">
-                    Rewards
-                </h3>
-
-                <p class="text-2xl sm:text-4xl font-bold text-green-900 mt-3">
-                    <span class="text-sm font-medium">
-                        RM
-                    </span>
-                    12.50
-                </p>
-
+            <div class="report-summary-body">
+                <div class="report-ring" style="--resolved: {{ $resolutionRate }}%" aria-label="{{ $resolved }} of {{ $reports->count() }} reports resolved" role="img">
+                    <span aria-hidden="true">{{ $resolved }}<small>/{{ $reports->count() }}</small></span>
+                </div>
+                <dl class="report-legend">
+                    <div><dt><span class="legend-dot legend-pending"></span>Pending</dt><dd>{{ $reportCounts->get('Pending', 0) }}</dd></div>
+                    <div><dt><span class="legend-dot legend-progress"></span>In progress</dt><dd>{{ $reportCounts->get('In Progress', 0) }}</dd></div>
+                    <div><dt><span class="legend-dot legend-resolved"></span>Resolved</dt><dd>{{ $resolved }}</dd></div>
+                </dl>
             </div>
-
-        </div>
-
-        <!-- Quick Action Buttons -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <!-- Recycle Button -->
-            <a href="{{ route('recycling.create') }}"
-               class="block w-full bg-green-700 hover:bg-green-800 text-white text-center font-semibold rounded-xl p-4 transition-colors">
-
-                + Recycle
-
-            </a>
-
-            <!-- Report Button -->
-            <a href="{{ route('report.create') }}"
-               class="block w-full bg-white border border-green-700 hover:bg-green-100 text-green-700 text-center font-semibold rounded-xl p-4 transition-colors">
-
-                + Report
-
-            </a>
-
-        </div>
-
-        <div class="mt-8">
-
-            <x-recent-reports :show-view-all="true" />
-
-        </div>
-
+        </section>
     </div>
+
+    <x-recent-reports :reports="$reports" :show-view-all="true" />
+    <x-workflow-preview type="report" />
+    <x-workflow-preview type="recycling" />
 </x-app-layout>

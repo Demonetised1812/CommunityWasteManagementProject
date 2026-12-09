@@ -1,144 +1,66 @@
 @props([
     'reports' => null,
-    'showViewAll' => false
+    'showViewAll' => false,
+    'filterable' => false,
 ])
 
 @php
-    // Temporary placeholder data
-    $reports ??= [
-        [
-            'created_at' => '2026-12-08',
-            'description' => 'Illegal dumping near Block A',
-            'status' => 'Pending'
-        ],
-        [
-            'created_at' => '2026-12-06',
-            'description' => 'Overflowing rubbish bin',
-            'status' => 'Resolved'
-        ],
-        [
-            'created_at' => '2026-12-04',
-            'description' => 'Uncollected waste',
-            'status' => 'In Progress'
-        ]
-    ];
+    $reports ??= (require resource_path('views/preview-data.php'))['reports'];
 @endphp
 
-
-<div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6">
-
-    <!-- Table Heading -->
-    <div class="flex items-center justify-between mb-5">
-
-        <h2 class="text-lg sm:text-xl font-bold text-green-900">
-            Recent Reports
-        </h2>
-
-        @if($showViewAll)
-            <a href="{{ route('report.index') }}"
-               class="text-sm text-green-700 font-semibold hover:underline">
-
-                View All
-
+<section class="surface report-list" aria-labelledby="reports-list-title" @if ($filterable) data-filter-list @endif>
+    <div class="panel-heading">
+        <div>
+            <h2 id="reports-list-title">{{ $filterable ? 'Report history' : 'Recent reports' }}</h2>
+            <p>Updates on shared waste areas</p>
+        </div>
+        @if ($showViewAll)
+            <a class="button button-secondary button-small" href="{{ route('report.index') }}">
+                View reports <x-icon name="arrow" />
             </a>
         @endif
-
     </div>
 
+    @if ($filterable)
+        <div class="filter-bar" role="group" aria-label="Filter by report status">
+            <button type="button" data-filter-value="all" aria-pressed="true">All reports</button>
+            <button type="button" data-filter-value="pending" aria-pressed="false">Pending</button>
+            <button type="button" data-filter-value="in progress" aria-pressed="false">In progress</button>
+            <button type="button" data-filter-value="resolved" aria-pressed="false">Resolved</button>
+        </div>
+    @endif
 
-    <!-- Responsive Table -->
-    <div class="overflow-x-auto">
-
-        <table class="w-full min-w-[480px] text-sm text-left">
-
-            <!-- Table Header -->
-            <thead class="bg-green-50 text-green-900">
-
-                <tr>
-
-                    <th class="px-4 py-3 font-semibold">
-                        Date
-                    </th>
-
-                    <th class="px-4 py-3 font-semibold">
-                        Report Information
-                    </th>
-
-                    <th class="px-4 py-3 font-semibold">
-                        Status
-                    </th>
-
+    <table class="records-table">
+        <thead>
+            <tr>
+                <th scope="col">Report</th>
+                <th scope="col" class="record-date">Date reported</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($reports as $report)
+                @php
+                    $status = str_replace('_', ' ', strtolower(data_get($report, 'status', 'pending')));
+                    $createdAt = data_get($report, 'created_at');
+                    $reportDate = $createdAt ? \Illuminate\Support\Carbon::parse($createdAt)->format('d M Y') : 'Date unavailable';
+                @endphp
+                <tr data-filter-row="{{ $status }}">
+                    <td>
+                        <span class="record-name">{{ data_get($report, 'description', 'No description') }}</span>
+                        <span class="record-date-mobile">{{ $reportDate }}</span>
+                    </td>
+                    <td class="record-date">{{ $reportDate }}</td>
+                    <td><x-status :label="$status" /></td>
                 </tr>
+            @empty
+                <tr><td colspan="3" class="table-empty">No reports submitted yet.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
 
-            </thead>
-
-
-            <!-- Table Body -->
-            <tbody class="divide-y divide-gray-100">
-
-                @forelse($reports as $report)
-
-                    @php
-                        $status = strtolower(data_get($report, 'status', 'pending'));
-                    @endphp
-
-                    <tr class="hover:bg-green-50 transition-colors">
-
-                        <!-- Date -->
-                        <td class="px-4 py-4 text-gray-600 whitespace-nowrap">
-
-                            {{ data_get($report, 'created_at')
-                                ? \Illuminate\Support\Carbon::parse(data_get($report, 'created_at'))->format('d M Y')
-                                : '-' }}
-
-                        </td>
-
-
-                        <!-- Report Information -->
-                        <td class="px-4 py-4 text-gray-700">
-
-                            {{ data_get($report, 'description', 'No description') }}
-
-                        </td>
-
-
-                        <!-- Status -->
-                        <td class="px-4 py-4 whitespace-nowrap">
-
-                            <span @class([
-                                'inline-flex rounded-full px-3 py-1 text-xs font-semibold',
-
-                                'bg-yellow-100 text-yellow-800' => $status === 'pending',
-
-                                'bg-blue-100 text-blue-800' => in_array($status, ['in progress', 'in_progress']),
-
-                                'bg-green-100 text-green-800' => $status === 'resolved',
-
-                                'bg-gray-100 text-gray-700' => !in_array($status, ['pending', 'in progress', 'in_progress', 'resolved'])
-                            ])>
-
-                                {{ ucfirst(str_replace('_', ' ', $status)) }}
-
-                            </span>
-
-                        </td>
-
-                    </tr>
-
-                @empty
-
-                    <tr>
-                        <td colspan="3" class="text-center py-8 text-gray-500">
-                            No reports submitted yet.
-                        </td>
-                    </tr>
-
-                @endforelse
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
+    @if ($filterable)
+        <p class="table-empty" data-filter-empty hidden>No reports match this status.</p>
+        <p class="sr-only" data-filter-summary aria-live="polite"></p>
+    @endif
+</section>
