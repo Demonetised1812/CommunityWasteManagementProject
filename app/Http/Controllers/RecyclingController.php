@@ -12,7 +12,7 @@ class RecyclingController extends Controller
      */
     public function index()
     {
-        //
+        return view('recycling.recycling');
     }
 
     /**
