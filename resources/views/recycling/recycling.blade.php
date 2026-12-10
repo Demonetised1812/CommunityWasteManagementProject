@@ -118,12 +118,182 @@
 
 
         <!-- Recycle Button -->
-        <a href="{{ route('recycling.create') }}"
-           class="block w-full bg-green-700 hover:bg-green-800 text-white text-center font-semibold rounded-xl p-4 transition-colors">
+        <button
+            type="button"
+            onclick="document.getElementById('recyclingModal').showModal()"
+            class="w-full bg-green-700 hover:bg-green-800 text-white text-center font-semibold rounded-xl p-4 transition-colors">
 
             + Recycle
 
-        </a>
+        </button>
+
+        <!-- Recycling Modal -->
+        <dialog id="recyclingModal"
+            class="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] rounded-2xl p-0 shadow-xl backdrop:bg-black/50">
+
+            <div class="bg-white rounded-2xl p-5 sm:p-7 max-h-[90dvh] overflow-y-auto">
+
+
+                <!-- Modal Heading -->
+                <div class="flex justify-between items-center mb-6">
+
+                    <h2 class="text-xl sm:text-2xl font-bold text-green-900">
+                        Recycle Materials
+                    </h2>
+
+                    <button
+                        type="button"
+                        onclick="document.getElementById('recyclingModal').close()"
+                        class="text-gray-500 hover:text-red-600 text-2xl font-bold">
+
+                        &times;
+
+                    </button>
+
+                </div>
+
+
+                <!-- Recycling Form -->
+                <form id="recyclingForm"
+                    class="space-y-6"
+                    onsubmit="event.preventDefault()">
+
+
+                    <!-- Material Type -->
+                    <div>
+
+                        <label for="material_type"
+                            class="block font-semibold text-gray-700 mb-2">
+
+                            Type of Material
+
+                        </label>
+
+                        <select
+                            id="material_type"
+                            name="material_type"
+                            required
+                            class="w-full border border-gray-300 rounded-lg p-3 bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+
+                            <option value="" disabled selected>
+                                Select material
+                            </option>
+
+                            @php
+                                $materialTypes = ['Paper', 'Glass', 'Metal'];
+                            @endphp
+
+                            @foreach($materialTypes as $material)
+
+                                <option value="{{ $material }}">
+                                    {{ $material }}
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Total Weight -->
+                    <div>
+
+                        <label for="weight"
+                            class="block font-semibold text-gray-700 mb-2">
+
+                            Total Weight
+
+                        </label>
+
+                        <div class="relative">
+
+                            <input
+                                type="number"
+                                id="weight"
+                                name="weight"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Enter total weight"
+                                required
+                                class="w-full border border-gray-300 rounded-lg p-3 pr-12 focus:outline-none focus:ring-2 focus:ring-green-500">
+
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
+                                kg
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Upload Photos -->
+                    <div>
+
+                        <label class="block font-semibold text-gray-700 mb-3">
+
+                            Upload Photos
+
+                        </label>
+
+
+                        <!-- Hidden File Input -->
+                        <input
+                            type="file"
+                            id="recyclingPhotos"
+                            name="photos[]"
+                            accept="image/*"
+                            multiple
+                            class="hidden">
+
+
+                        <!-- Upload Button -->
+                        <button
+                            type="button"
+                            id="addRecyclingPhotos"
+                            class="w-full border-2 border-dashed border-green-600 text-green-700 hover:bg-green-50 rounded-xl p-5 font-semibold transition-colors">
+
+                            + Take / Upload Photos
+
+                        </button>
+
+
+                        <!-- Photo Preview -->
+                        <div
+                            id="recyclingPhotoPreview"
+                            class="grid grid-cols-3 gap-3 mt-4">
+
+                        </div>
+
+
+                        <!-- Add More Photos -->
+                        <button
+                            type="button"
+                            id="addMoreRecyclingPhotos"
+                            class="hidden mt-4 text-green-700 font-semibold hover:underline">
+
+                            + Add More Photos
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- Submit Button -->
+                    <button
+                        type="submit"
+                        class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-xl p-4 transition-colors">
+
+                        Submit
+
+                    </button>
+
+
+                </form>
+
+            </div>
+
+        </dialog>
 
 
 
@@ -137,7 +307,7 @@
 
             <div class="overflow-x-auto">
 
-                <table class="w-full min-w-[500px] text-sm text-left">
+                <table class="w-full min-w-500px text-sm text-left">
 
 
                     <!-- Table Header -->
@@ -246,4 +416,145 @@
 
 
     </div>
+
+    <script>
+
+        // Get HTML elements
+        const recyclingModal = document.getElementById('recyclingModal');
+        const recyclingPhotoInput = document.getElementById('recyclingPhotos');
+        const recyclingPhotoPreview = document.getElementById('recyclingPhotoPreview');
+        const addRecyclingPhotos = document.getElementById('addRecyclingPhotos');
+        const addMoreRecyclingPhotos = document.getElementById('addMoreRecyclingPhotos');
+
+
+        // Store selected photos
+        let recyclingSelectedFiles = [];
+        let recyclingObjectUrls = [];
+
+
+        // Open photo selector
+        addRecyclingPhotos.addEventListener('click', function () {
+            recyclingPhotoInput.click();
+        });
+
+
+        // Open photo selector to add more photos
+        addMoreRecyclingPhotos.addEventListener('click', function () {
+            recyclingPhotoInput.click();
+        });
+
+
+        // Update the file input
+        function updateRecyclingFiles() {
+
+            const dataTransfer = new DataTransfer();
+
+            recyclingSelectedFiles.forEach(function (file) {
+                dataTransfer.items.add(file);
+            });
+
+            recyclingPhotoInput.files = dataTransfer.files;
+
+        }
+
+
+        // Display selected photos
+        function displayRecyclingPhotos() {
+
+            // Remove previous preview URLs
+            recyclingObjectUrls.forEach(function (url) {
+                URL.revokeObjectURL(url);
+            });
+
+            recyclingObjectUrls = [];
+            recyclingPhotoPreview.innerHTML = '';
+
+
+            recyclingSelectedFiles.forEach(function (file, index) {
+
+                const imageURL = URL.createObjectURL(file);
+
+                recyclingObjectUrls.push(imageURL);
+
+
+                // Photo container
+                const container = document.createElement('div');
+
+                container.className = 'relative aspect-square';
+
+
+                // Preview image
+                const image = document.createElement('img');
+
+                image.src = imageURL;
+                image.alt = 'Recycling proof photo';
+                image.className = 'w-full h-full object-cover rounded-lg';
+
+
+                // Remove photo button
+                const removeButton = document.createElement('button');
+
+                removeButton.type = 'button';
+                removeButton.innerHTML = '&times;';
+                removeButton.setAttribute('aria-label', 'Remove photo');
+                removeButton.className = 'absolute -top-2 -right-2 bg-red-600 text-white w-7 h-7 rounded-full font-bold';
+
+
+                // Remove selected photo
+                removeButton.addEventListener('click', function () {
+
+                    recyclingSelectedFiles.splice(index, 1);
+
+                    updateRecyclingFiles();
+                    displayRecyclingPhotos();
+
+                });
+
+
+                container.appendChild(image);
+                container.appendChild(removeButton);
+
+                recyclingPhotoPreview.appendChild(container);
+
+            });
+
+
+            // Show Add More button when photos exist
+            addMoreRecyclingPhotos.classList.toggle(
+                'hidden',
+                recyclingSelectedFiles.length === 0
+            );
+
+        }
+
+
+        // Handle selected photos
+        recyclingPhotoInput.addEventListener('change', function (event) {
+
+            const files = Array.from(event.target.files);
+
+            files.forEach(function (file) {
+
+                if (file.type.startsWith('image/')) {
+                    recyclingSelectedFiles.push(file);
+                }
+
+            });
+
+            updateRecyclingFiles();
+            displayRecyclingPhotos();
+
+        });
+
+
+        // Close modal when clicking outside
+        recyclingModal.addEventListener('click', function (event) {
+
+            if (event.target === recyclingModal) {
+                recyclingModal.close();
+            }
+
+        });
+
+    </script>
 </x-app-layout>
