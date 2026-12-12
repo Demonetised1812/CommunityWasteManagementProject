@@ -155,8 +155,7 @@
 
                 <!-- Recycling Form -->
                 <form id="recyclingForm"
-                    class="space-y-6"
-                    onsubmit="event.preventDefault()">
+                    class="space-y-6">
 
 
                     <!-- Material Type -->
@@ -295,6 +294,36 @@
 
         </dialog>
 
+        <dialog id="recyclingSuccessModal"
+            aria-labelledby="recyclingSuccessTitle"
+            aria-describedby="recyclingSuccessMessage"
+            class="m-auto w-[calc(100%-2rem)] max-w-60 rounded-3xl p-5 text-center shadow-xl backdrop:bg-black/50">
+
+            <div class="flex flex-col items-center gap-3">
+                <svg aria-hidden="true" viewBox="0 0 64 64" class="size-20 text-green-700">
+                    <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" />
+                    <path d="m18 33 9 9 20-21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" />
+                </svg>
+
+                <h2 id="recyclingSuccessTitle" class="text-xl font-semibold text-green-700">
+                    Thank You!
+                </h2>
+
+                <p id="recyclingSuccessMessage" class="text-sm text-gray-700">
+                    Your recycling submission has been submitted successfully.
+                </p>
+
+                <button
+                    type="button"
+                    autofocus
+                    onclick="document.getElementById('recyclingSuccessModal').close()"
+                    class="mt-1 rounded-sm bg-green-700 px-3 py-1 text-sm text-white hover:bg-green-800">
+                    OK
+                </button>
+            </div>
+
+        </dialog>
+
 
 
         <!-- Recently Recycled Table -->
@@ -421,10 +450,18 @@
 
         // Get HTML elements
         const recyclingModal = document.getElementById('recyclingModal');
+        const recyclingSuccessModal = document.getElementById('recyclingSuccessModal');
+        const recyclingForm = document.getElementById('recyclingForm');
         const recyclingPhotoInput = document.getElementById('recyclingPhotos');
         const recyclingPhotoPreview = document.getElementById('recyclingPhotoPreview');
         const addRecyclingPhotos = document.getElementById('addRecyclingPhotos');
         const addMoreRecyclingPhotos = document.getElementById('addMoreRecyclingPhotos');
+
+        recyclingForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            recyclingModal.close();
+            recyclingSuccessModal.showModal();
+        });
 
 
         // Store selected photos
