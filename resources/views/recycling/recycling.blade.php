@@ -156,8 +156,11 @@
                 <!-- Recycling Form -->
                 <form id="recyclingForm"
                     class="space-y-6"
-                    onsubmit="event.preventDefault()">
+                    action="{{ route('recycling.store') }}"
+                    method="POST"
+                    enctype="multipart/form-data">
 
+                    @csrf
 
                     <!-- Material Type -->
                     <div>
@@ -211,7 +214,7 @@
                             <input
                                 type="number"
                                 id="weight"
-                                name="weight"
+                                name="weight_kg"
                                 min="0.01"
                                 step="0.01"
                                 placeholder="Enter total weight"

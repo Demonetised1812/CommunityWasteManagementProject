@@ -28,7 +28,9 @@ class RecyclingController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $materialType = $request->input('material_type');
+        $weight = $request->input('weight_kg');
+        $photos = $request->file('photos');
     }
 
     /**
