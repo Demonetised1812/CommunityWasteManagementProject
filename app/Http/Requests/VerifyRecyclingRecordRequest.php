@@ -35,8 +35,8 @@ class VerifyRecyclingRecordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'verified_weight_kg.required_if' => 'Enter the weight you measured.',
-            'verifier_note.required_if' => 'Tell the resident why the drop-off was rejected.',
+            'verified_weight_kg.required_if' => __('Enter the weight you measured.'),
+            'verifier_note.required_if' => __('Tell the resident why the drop-off was rejected.'),
         ];
     }
 }

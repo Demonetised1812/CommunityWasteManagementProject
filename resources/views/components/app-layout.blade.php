@@ -12,7 +12,7 @@
 @php($user = auth()->user())
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <x-head :title="$title" />
 </head>
@@ -25,10 +25,13 @@
         <div class="min-w-0 flex-1">
             {{-- Phone top bar --}}
             <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-200 bg-surface px-4 lg:hidden">
-                <x-logo size="size-7" />
-                <div class="flex items-center gap-3">
+                {{-- Narrow phones show only the mark, leaving room for the language and theme switches. --}}
+                <span class="min-[430px]:hidden"><x-logo size="size-7" :wordmark="false" /></span>
+                <span class="hidden min-[430px]:block"><x-logo size="size-7" /></span>
+                <div class="flex items-center gap-2">
+                    <x-language-switcher />
                     <x-theme-switcher />
-                    <a href="{{ route('profile.edit') }}" aria-label="Your profile and sign out"><x-avatar :user="$user" size="size-8" /></a>
+                    <a href="{{ route('profile.edit') }}" aria-label="{{ __('Your profile and sign out') }}"><x-avatar :user="$user" size="size-8" /></a>
                 </div>
             </header>
 

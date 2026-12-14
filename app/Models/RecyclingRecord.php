@@ -91,7 +91,7 @@ class RecyclingRecord extends Model
     protected function materialLabel(): Attribute
     {
         return Attribute::get(
-            fn (): string => config("wastewise.materials.{$this->material_type}.label", ucfirst((string) $this->material_type)),
+            fn (): string => __(config("wastewise.materials.{$this->material_type}.label", ucfirst((string) $this->material_type))),
         );
     }
 

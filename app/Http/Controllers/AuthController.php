@@ -31,7 +31,7 @@ class AuthController extends Controller
     {
         if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'email' => 'Those details do not match our records.',
+                'email' => __('Those details do not match our records.'),
             ]);
         }
 
@@ -48,7 +48,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('status', 'Welcome to '.config('app.name').'! Your household is registered.');
+        return redirect()->route('dashboard')->with('status', __('Welcome to :app! Your household is registered.', ['app' => config('app.name')]));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -58,6 +58,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'You have been signed out.');
+        return redirect()->route('login')->with('status', __('You have been signed out.'));
     }
 }

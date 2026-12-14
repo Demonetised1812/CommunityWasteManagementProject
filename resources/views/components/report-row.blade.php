@@ -6,7 +6,7 @@
     <span class="min-w-0 flex-1">
         <span class="block truncate font-medium text-neutral-900">{{ $report->category_label }}</span>
         <span class="block truncate text-[13px] text-neutral-500">
-            Block {{ $report->block_number }}@if ($report->location_detail), {{ $report->location_detail }}@endif
+            {{ __('Block :block', ['block' => $report->block_number]) }}@if ($report->location_detail), {{ $report->location_detail }}@endif
             · {{ $report->created_at->diffForHumans(short: true) }}
             @if ($showHousehold && $report->user) · {{ $report->user->household_label }}@endif
         </span>

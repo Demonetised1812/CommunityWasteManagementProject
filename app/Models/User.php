@@ -71,8 +71,8 @@ class User extends Authenticatable
             }
 
             return collect([
-                $this->block_number !== null ? "Block {$this->block_number}" : null,
-                filled($this->house_number) ? "No. {$this->house_number}" : null,
+                $this->block_number !== null ? __('Block :block', ['block' => $this->block_number]) : null,
+                filled($this->house_number) ? __('No. :house', ['house' => $this->house_number]) : null,
             ])->filter()->implode(' · ');
         });
     }

@@ -104,7 +104,7 @@ async function compressPhoto(file) {
 }
 
 /** Show a full-screen webcam view. Resolves with a photo, or null if cancelled. */
-async function takeWebcamPhoto() {
+async function takeWebcamPhoto(labels) {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
 
     const dialog = document.createElement('dialog');
@@ -112,8 +112,8 @@ async function takeWebcamPhoto() {
     dialog.innerHTML = `
         <video autoplay playsinline muted class="aspect-[4/3] w-full rounded-2xl bg-black object-cover"></video>
         <div class="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" data-cancel class="btn btn-outline">Cancel</button>
-            <button type="button" data-shoot class="btn btn-primary">Capture</button>
+            <button type="button" data-cancel class="btn btn-outline">${labels.cancel}</button>
+            <button type="button" data-shoot class="btn btn-primary">${labels.capture}</button>
         </div>`;
     const video = dialog.querySelector('video');
     video.srcObject = stream;
@@ -154,13 +154,13 @@ document.querySelectorAll('[data-photo-picker]').forEach((picker) => {
 
             const image = document.createElement('img');
             image.src = URL.createObjectURL(photo);
-            image.alt = `Photo ${index + 1}`;
+            image.alt = `${picker.dataset.labelPhoto} ${index + 1}`;
             image.className = 'size-full object-cover';
 
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.textContent = '×';
-            remove.setAttribute('aria-label', `Remove photo ${index + 1}`);
+            remove.setAttribute('aria-label', `${picker.dataset.labelRemove} ${index + 1}`);
             remove.className = 'absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-black/60 text-lg leading-none text-white';
             remove.addEventListener('click', () => {
                 photos.splice(index, 1);
@@ -196,7 +196,7 @@ document.querySelectorAll('[data-photo-picker]').forEach((picker) => {
             return;
         }
         try {
-            const photo = await takeWebcamPhoto();
+            const photo = await takeWebcamPhoto({ capture: picker.dataset.labelCapture, cancel: picker.dataset.labelCancel });
             if (photo) {
                 photos = [...photos, photo].slice(0, max);
                 render();
@@ -255,7 +255,7 @@ document.querySelectorAll('[data-reward-estimate]').forEach((form) => {
  */
 document.querySelectorAll('[data-reject]').forEach((button) => {
     button.addEventListener('click', (event) => {
-        const reason = window.prompt('Why is this drop-off being rejected? The resident will see this.');
+        const reason = window.prompt(button.dataset.rejectPrompt);
         if (!reason) {
             event.preventDefault();
             return;

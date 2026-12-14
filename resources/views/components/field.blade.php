@@ -8,7 +8,7 @@
     <label for="{{ $name }}" class="label">
         {{ $label }}
         @if ($optional)
-            <span class="font-normal text-neutral-400">(optional)</span>
+            <span class="font-normal text-neutral-400">{{ __('(optional)') }}</span>
         @endif
     </label>
     {{ $slot }}

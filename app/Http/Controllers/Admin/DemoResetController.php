@@ -26,6 +26,6 @@ class DemoResetController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Demo reset. Everything is cleared and the demo accounts are back.');
+        return redirect()->route('login')->with('status', __('Demo reset. Everything is cleared and the demo accounts are back.'));
     }
 }

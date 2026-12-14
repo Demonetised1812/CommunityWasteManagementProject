@@ -9,7 +9,7 @@
     <div class="min-w-0">
         @if ($back)
             <a href="{{ $back }}" class="mb-3 inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900">
-                <x-icon name="arrow-left" class="size-4" /> Back
+                <x-icon name="arrow-left" class="size-4" /> {{ __('Back') }}
             </a>
         @endif
         <h1 class="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-[28px]">{{ $title }}</h1>

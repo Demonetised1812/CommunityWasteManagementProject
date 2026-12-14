@@ -37,8 +37,8 @@ class StoreRecyclingRecordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'weight_kg.min' => 'Weight must be at least 0.1 kg.',
-            'photos.*.max' => 'Each photo must be smaller than 3 MB.',
+            'weight_kg.min' => __('Weight must be at least 0.1 kg.'),
+            'photos.*.max' => __('Each photo must be smaller than 3 MB.'),
         ];
     }
 }

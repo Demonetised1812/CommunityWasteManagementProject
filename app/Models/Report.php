@@ -79,7 +79,7 @@ class Report extends Model
     protected function categoryLabel(): Attribute
     {
         return Attribute::get(
-            fn (): string => config("wastewise.report_categories.{$this->category}.label", 'Other'),
+            fn (): string => __(config("wastewise.report_categories.{$this->category}.label", 'Other')),
         );
     }
 

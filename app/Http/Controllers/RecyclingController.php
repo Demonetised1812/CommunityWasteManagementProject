@@ -78,7 +78,7 @@ class RecyclingController extends Controller
 
         return redirect()
             ->route('recycling.index')
-            ->with('status', 'Drop-off logged. Management will confirm the weight at the collection point.');
+            ->with('status', __('Drop-off logged. Management will confirm the weight at the collection point.'));
     }
 
     /**
@@ -96,7 +96,7 @@ class RecyclingController extends Controller
                 'money_earned' => 0,
             ]);
 
-            return back()->with('status', 'Drop-off rejected. The resident can see your reason.');
+            return back()->with('status', __('Drop-off rejected. The resident can see your reason.'));
         }
 
         $weight = (float) $request->validated('verified_weight_kg');
@@ -111,7 +111,11 @@ class RecyclingController extends Controller
             'verifier_note' => $request->validated('verifier_note'),
         ]);
 
-        return back()->with('status', sprintf('Verified %.2f kg. Proposed reward: %s %.2f.', $weight, config('wastewise.currency'), $reward));
+        return back()->with('status', __('Verified :kg kg. Proposed reward: :currency :reward.', [
+            'kg' => number_format($weight, 2),
+            'currency' => config('wastewise.currency'),
+            'reward' => number_format($reward, 2),
+        ]));
     }
 
     /**
@@ -123,7 +127,7 @@ class RecyclingController extends Controller
 
         $recycling->delete();
 
-        return redirect()->route('recycling.index')->with('status', 'Drop-off removed.');
+        return redirect()->route('recycling.index')->with('status', __('Drop-off removed.'));
     }
 
     /**

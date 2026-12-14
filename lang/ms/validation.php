@@ -1,0 +1,76 @@
+<?php
+
+/*
+| Malay validation messages for the rules this app uses. Anything missing
+| falls back to Laravel's English message.
+*/
+
+return [
+    'accepted' => 'Sila tandakan :attribute.',
+    'after_or_equal' => ':Attribute mestilah tarikh yang sama atau selepas :date.',
+    'array' => ':Attribute tidak sah.',
+    'boolean' => ':Attribute mestilah ya atau tidak.',
+    'confirmed' => 'Pengesahan :attribute tidak sepadan.',
+    'current_password' => 'Kata laluan tidak betul.',
+    'date' => ':Attribute bukan tarikh yang sah.',
+    'email' => ':Attribute mestilah alamat e-mel yang sah.',
+    'enum' => ':Attribute yang dipilih tidak sah.',
+    'image' => ':Attribute mestilah gambar.',
+    'in' => ':Attribute yang dipilih tidak sah.',
+    'integer' => ':Attribute mestilah nombor bulat.',
+    'lowercase' => ':Attribute mestilah huruf kecil.',
+    'max' => [
+        'array' => ':Attribute tidak boleh melebihi :max item.',
+        'file' => ':Attribute tidak boleh melebihi :max kilobait.',
+        'numeric' => ':Attribute tidak boleh melebihi :max.',
+        'string' => ':Attribute tidak boleh melebihi :max aksara.',
+    ],
+    'mimes' => ':Attribute mestilah fail jenis: :values.',
+    'min' => [
+        'array' => ':Attribute mestilah sekurang-kurangnya :min item.',
+        'file' => ':Attribute mestilah sekurang-kurangnya :min kilobait.',
+        'numeric' => ':Attribute mestilah sekurang-kurangnya :min.',
+        'string' => ':Attribute mestilah sekurang-kurangnya :min aksara.',
+    ],
+    'numeric' => ':Attribute mestilah nombor.',
+    'password' => [
+        'letters' => ':Attribute mesti mengandungi sekurang-kurangnya satu huruf.',
+        'mixed' => ':Attribute mesti mengandungi sekurang-kurangnya satu huruf besar dan satu huruf kecil.',
+        'numbers' => ':Attribute mesti mengandungi sekurang-kurangnya satu nombor.',
+        'symbols' => ':Attribute mesti mengandungi sekurang-kurangnya satu simbol.',
+        'uncompromised' => ':Attribute ini pernah muncul dalam kebocoran data. Sila pilih :attribute yang lain.',
+    ],
+    'regex' => 'Format :attribute tidak sah.',
+    'required' => ':Attribute diperlukan.',
+    'required_if' => ':Attribute diperlukan.',
+    'string' => ':Attribute mestilah teks.',
+    'unique' => ':Attribute ini sudah digunakan.',
+    'uploaded' => ':Attribute gagal dimuat naik.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'e-mel',
+        'password' => 'kata laluan',
+        'current_password' => 'kata laluan semasa',
+        'block_number' => 'blok',
+        'house_number' => 'nombor rumah',
+        'category' => 'jenis masalah',
+        'location_detail' => 'mercu tanda',
+        'description' => 'penerangan',
+        'photos' => 'gambar',
+        'photos.*' => 'gambar',
+        'photo_consent' => 'pengesahan gambar',
+        'material_type' => 'bahan',
+        'weight_kg' => 'berat',
+        'verified_weight_kg' => 'berat yang ditimbang',
+        'verifier_note' => 'sebab',
+        'note' => 'nota',
+        'status' => 'status',
+        'material' => 'bahan',
+        'bin' => 'tong',
+        'preparation' => 'arahan penyediaan',
+        'keywords' => 'nama lain',
+        'from' => 'tarikh mula',
+        'to' => 'tarikh akhir',
+    ],
+];

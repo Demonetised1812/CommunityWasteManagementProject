@@ -9,40 +9,40 @@
 
     {{-- Main action, always in the same place --}}
     @if (! $user->role->isStaff())
-        <a href="{{ route('report.create') }}" class="btn btn-primary mt-6"><x-icon name="camera" /> Report rubbish</a>
+        <a href="{{ route('report.create') }}" class="btn btn-primary mt-6"><x-icon name="camera" /> {{ __('Report rubbish') }}</a>
     @elseif ($user->role->canVerifyRecycling())
-        <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="scale" /> Verify drop-offs</a>
+        <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="scale" /> {{ __('Verify drop-offs') }}</a>
     @else
-        <a href="{{ route('report.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="list" /> Open queue</a>
+        <a href="{{ route('report.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="list" /> {{ __('Open queue') }}</a>
     @endif
 
-    <nav class="mt-6 flex flex-1 flex-col gap-0.5" aria-label="Main">
+    <nav class="mt-6 flex flex-1 flex-col gap-0.5" aria-label="{{ __('Main') }}">
         <a href="{{ route('dashboard') }}" class="nav-link" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-            <x-icon name="home" /> Home
+            <x-icon name="home" /> {{ __('Home') }}
         </a>
         <a href="{{ route('report.index') }}" class="nav-link" @if (request()->routeIs('report.*')) aria-current="page" @endif>
-            <x-icon name="report" /> {{ $user->role->canHandleReports() ? 'Report queue' : 'My reports' }}
+            <x-icon name="report" /> {{ $user->role->canHandleReports() ? __('Report queue') : __('My reports') }}
         </a>
         <a href="{{ route('recycling.index') }}" class="nav-link" @if (request()->routeIs('recycling.index', 'recycling.create')) aria-current="page" @endif>
-            <x-icon name="recycle" /> Recycling
+            <x-icon name="recycle" /> {{ __('Recycling') }}
         </a>
         <a href="{{ route('recycling.guide') }}" class="nav-link" @if (request()->routeIs('recycling.guide')) aria-current="page" @endif>
-            <x-icon name="search" /> Recycling guide
+            <x-icon name="search" /> {{ __('Recycling guide') }}
         </a>
         <a href="{{ route('impact') }}" class="nav-link">
-            <x-icon name="chart" /> Community impact
+            <x-icon name="chart" /> {{ __('Community impact') }}
         </a>
 
         @can('manage', App\Models\GuideItem::class)
-            <p class="nav-heading">Management</p>
+            <p class="nav-heading">{{ __('Management') }}</p>
             <a href="{{ route('admin.guide-items.index') }}" class="nav-link" @if (request()->routeIs('admin.*')) aria-current="page" @endif>
-                <x-icon name="list" /> Guide list
+                <x-icon name="list" /> {{ __('Guide list') }}
             </a>
         @endcan
     </nav>
 
     <div class="space-y-3 border-t border-neutral-200 pt-4">
-        <x-theme-switcher class="ml-2" />
+        <div class="flex items-center gap-2 px-2"><x-theme-switcher /><x-language-switcher /></div>
         <div class="flex items-center gap-3 rounded-xl p-2 hover:bg-neutral-50">
             <x-avatar :user="$user" />
             <a href="{{ route('profile.edit') }}" class="min-w-0 flex-1">
@@ -51,7 +51,7 @@
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn btn-ghost btn-icon btn-sm" title="Sign out" aria-label="Sign out"><x-icon name="logout" /></button>
+                <button class="btn btn-ghost btn-icon btn-sm" title="{{ __('Sign out') }}" aria-label="{{ __('Sign out') }}"><x-icon name="logout" /></button>
             </form>
         </div>
     </div>

@@ -87,7 +87,7 @@ class ReportController extends Controller
 
         return redirect()
             ->route('report.show', $report)
-            ->with('status', "Thanks! Report {$report->reference} has been sent to the cleaning crew.");
+            ->with('status', __('Thanks! Report :reference has been sent to the cleaning crew.', ['reference' => $report->reference]));
     }
 
     public function show(Report $report): View
@@ -125,7 +125,7 @@ class ReportController extends Controller
             ]);
         });
 
-        return back()->with('status', "{$report->reference} marked as {$status->label()}.");
+        return back()->with('status', __(':reference marked as :status.', ['reference' => $report->reference, 'status' => $status->label()]));
     }
 
     /**
@@ -137,6 +137,6 @@ class ReportController extends Controller
 
         $report->delete();
 
-        return redirect()->route('report.index')->with('status', 'Report withdrawn.');
+        return redirect()->route('report.index')->with('status', __('Report withdrawn.'));
     }
 }

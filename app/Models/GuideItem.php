@@ -29,7 +29,7 @@ class GuideItem extends Model
     protected function materialLabel(): Attribute
     {
         return Attribute::get(
-            fn (): string => config("wastewise.materials.{$this->material}.label", 'General waste'),
+            fn (): string => __(config("wastewise.materials.{$this->material}.label", 'General waste')),
         );
     }
 }

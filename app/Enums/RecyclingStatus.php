@@ -11,9 +11,9 @@ enum RecyclingStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Awaiting verification',
-            self::Verified => 'Verified',
-            self::Rejected => 'Rejected',
+            self::Pending => __('Awaiting verification'),
+            self::Verified => __('Verified'),
+            self::Rejected => __('Rejected'),
         };
     }
 

@@ -11,9 +11,9 @@ enum ReportStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
-            self::InProgress => 'In progress',
-            self::Resolved => 'Resolved',
+            self::Pending => __('Pending'),
+            self::InProgress => __('In progress'),
+            self::Resolved => __('Resolved'),
         };
     }
 

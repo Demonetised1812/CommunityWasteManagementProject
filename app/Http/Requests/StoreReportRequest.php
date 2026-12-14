@@ -40,10 +40,10 @@ class StoreReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'photos.max' => 'You can attach up to :max photos.',
-            'photos.*.image' => 'Each attachment must be a photo.',
-            'photos.*.max' => 'Each photo must be smaller than 3 MB.',
-            'photo_consent.accepted' => 'Please confirm your photos do not show faces or personal information.',
+            'photos.max' => __('You can attach up to :max photos.'),
+            'photos.*.image' => __('Each attachment must be a photo.'),
+            'photos.*.max' => __('Each photo must be smaller than 3 MB.'),
+            'photo_consent.accepted' => __('Please confirm your photos do not show faces or personal information.'),
         ];
     }
 }

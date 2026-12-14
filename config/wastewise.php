@@ -103,4 +103,18 @@ return [
         'timeout' => (int) env('WASTEWISE_AI_TIMEOUT', 8),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Languages
+    |--------------------------------------------------------------------------
+    |
+    | Offered by the language switch. Translations live in lang/{code}.json;
+    | English is the source text, so it needs no file.
+    |
+    */
+
+    'locales' => [
+        'en' => 'English',
+        'ms' => 'Bahasa Melayu',
+    ],
 ];

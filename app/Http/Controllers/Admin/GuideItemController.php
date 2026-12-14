@@ -30,7 +30,7 @@ class GuideItemController extends Controller
     {
         $item = GuideItem::create($request->validated());
 
-        return redirect()->route('admin.guide-items.index')->with('status', "Added “{$item->name}” to the guide.");
+        return redirect()->route('admin.guide-items.index')->with('status', __('Added “:name” to the guide.', ['name' => $item->name]));
     }
 
     public function edit(GuideItem $guideItem): View
@@ -44,7 +44,7 @@ class GuideItemController extends Controller
     {
         $guideItem->update($request->validated());
 
-        return redirect()->route('admin.guide-items.index')->with('status', "Updated “{$guideItem->name}”.");
+        return redirect()->route('admin.guide-items.index')->with('status', __('Updated “:name”.', ['name' => $guideItem->name]));
     }
 
     public function destroy(GuideItem $guideItem): RedirectResponse
@@ -53,6 +53,6 @@ class GuideItemController extends Controller
 
         $guideItem->delete();
 
-        return redirect()->route('admin.guide-items.index')->with('status', "Removed “{$guideItem->name}”.");
+        return redirect()->route('admin.guide-items.index')->with('status', __('Removed “:name”.', ['name' => $guideItem->name]));
     }
 }

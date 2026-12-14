@@ -147,6 +147,12 @@ The demo starts empty: three demo accounts, the recycling guide list, and nothin
 
 Both delete every report, drop-off, photo and account (including ones registered during the demo), restore the three demo accounts and the guide list, and sign everyone out.
 
+### English or Bahasa Melayu
+
+The **EN / BM** switch in the top bar (on desktop, the sidebar; on public pages, the header) changes the whole interface, including form errors and the recycling guide. The choice is remembered on that device and survives signing out. The guide also understands questions in Malay, such as _"tin minuman"_.
+
+Translations live in `lang/ms.json` (English text is the key) and `lang/ms/validation.php`. To translate a new piece of text, wrap it in `__('...')` and add the Malay line to `lang/ms.json`.
+
 ### Light and dark mode
 
 The app follows the device's light or dark setting by default. The switch in the top bar (on desktop, the sidebar) picks **System**, **Light** or **Dark**, and the choice is remembered on that device.
@@ -319,7 +325,7 @@ app/
 config/wastewise.php                     Materials, sample rates, categories, AI settings
 resources/views/                         Blade pages and components (components/ holds the design system)
 resources/css/app.css                    Tailwind theme and component classes
-tests/Feature/                           46 feature tests
+tests/Feature/                           51 feature tests
 Dockerfile, Caddyfile, vercel.json       Container deployment for Vercel
 ```
 
@@ -341,13 +347,14 @@ Registration can't create staff accounts, sign-in is rate-limited, and every sta
 php artisan test
 ```
 
-**46 feature tests** cover the workflows in the project plan, including:
+**51 feature tests** cover the workflows in the project plan, including:
 
 - Opening the app: the landing page links to both workflows, signed-in users go to their dashboard, every role's dashboard renders.
 - **Updating a ticket:** a cleaner moves a report to resolved, and the resident sees the latest status, note and handler. Residents can't change a status or see another household's reports or photos.
 - **Calculating a reward from a verified weight:** 2.0 kg of metal verified at RM 1.50/kg gives RM 3.00, even when the resident logged 2.4 kg. Rejections need a note and earn nothing; records can't be verified twice.
 - **Impact totals:** a household with two drop-offs is counted once, an unverified weight is excluded, and resolving a report changes the totals. The public page doesn't leak names.
 - **The guide:** clear match, ambiguous description, item missing from the list, a successful AI match that sends only the description, and fallback when the AI service returns an error.
+- **Language:** English by default, Bahasa Melayu when chosen (pages, labels and form errors), and only offered languages can be picked.
 - **Demo reset:** the command and the Management button clear everything and restore the three demo accounts; only Management can reset, and only in demo mode.
 
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint): `vendor/bin/pint`.

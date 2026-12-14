@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->redirectUsersTo(fn () => route('dashboard'));
+
+        // The language picked with the English / Bahasa Melayu switch.
+        $middleware->web(append: [SetLocale::class]);
 
         // Vercel (and most hosts) sit behind a proxy that terminates HTTPS.
         // Trusting it lets Laravel generate https:// links and secure cookies.

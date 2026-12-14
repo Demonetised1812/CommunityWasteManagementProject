@@ -39,7 +39,7 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'house_number.regex' => 'Use letters, numbers, dashes or slashes only.',
+            'house_number.regex' => __('Use letters, numbers, dashes or slashes only.'),
         ];
     }
 }
