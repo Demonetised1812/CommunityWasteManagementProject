@@ -72,7 +72,8 @@ class DemoDataset
         $password = config('wastewise.demo_password');
 
         $users = collect(self::accounts())->mapWithKeys(fn (array $account): array => [
-            $account['email'] => User::factory()->create([
+            // forceCreate because role is deliberately not mass-assignable.
+            $account['email'] => User::forceCreate([
                 'name' => $account['name'],
                 'email' => $account['email'],
                 'password' => $password,
@@ -88,7 +89,7 @@ class DemoDataset
             ['Faizal Hamid', 7, '3'],
             ['Mei Ling Tan', 3, '18'],
             ['Hafiz Zulkifli', 9, '30'],
-        ])->map(fn (array $neighbour, int $index): User => User::factory()->create([
+        ])->map(fn (array $neighbour, int $index): User => User::forceCreate([
             'name' => $neighbour[0],
             // Background households for the impact board. They can't sign in.
             'email' => 'household'.($index + 2).'@example.com',
