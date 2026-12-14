@@ -41,6 +41,7 @@ RUN php artisan event:cache && php artisan view:cache \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
 ENV PORT=80 \
+    APP_NAME="Mentari Waste" \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr

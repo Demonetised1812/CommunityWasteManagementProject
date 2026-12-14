@@ -98,6 +98,12 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Neon's connection pooler (PgBouncer, transaction mode) can't keep
+            // server-side prepared statements between queries, so let PDO
+            // prepare them on the PHP side instead.
+            'options' => extension_loaded('pdo_pgsql') ? [
+                PDO::ATTR_EMULATE_PREPARES => true,
+            ] : [],
         ],
 
         'sqlsrv' => [
