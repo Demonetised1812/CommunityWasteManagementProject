@@ -5,35 +5,42 @@ namespace App\Http\Controllers;
 use App\Enums\RecyclingStatus;
 use App\Http\Requests\StoreRecyclingRecordRequest;
 use App\Http\Requests\VerifyRecyclingRecordRequest;
-use App\Models\GuideItem;
 use App\Models\RecyclingRecord;
+use App\Support\PhotoUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
+/**
+ * Recycling drop-offs: residents log them, verifiers confirm the weight.
+ */
 class RecyclingController extends Controller
 {
+    /**
+     * Residents see their own history and reward. Verifiers see every drop-off,
+     * with the ones waiting for verification first.
+     */
     public function index(Request $request): View
     {
         $user = $request->user();
         $isVerifier = $user->role->canVerifyRecycling();
         $status = RecyclingStatus::tryFrom((string) $request->query('status'));
 
-        $mine = $user->recyclingRecords()->get();
-        $verified = $mine->where('status', RecyclingStatus::Verified);
-
         $records = RecyclingRecord::query()
             ->visibleTo($user)
             ->with(['user:id,name,block_number,house_number', 'photos:id,recycling_record_id'])
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($isVerifier && ! $status, fn ($query) => $query->orderByRaw('case when status = ? then 0 else 1 end', [RecyclingStatus::Pending->value]))
+            ->when($isVerifier && ! $status, fn ($query) => $query->orderByRaw(
+                'case when status = ? then 0 else 1 end',
+                [RecyclingStatus::Pending->value],
+            ))
             ->latest()
-            ->paginate(12)
+            ->paginate(15)
             ->withQueryString();
+
+        $myVerified = $user->recyclingRecords()->verified()->get();
 
         return view('recycling.index', [
             'records' => $records,
@@ -41,13 +48,11 @@ class RecyclingController extends Controller
             'isVerifier' => $isVerifier,
             'pendingCount' => RecyclingRecord::query()->visibleTo($user)->where('status', RecyclingStatus::Pending)->count(),
             'totals' => [
-                'verified_kg' => (float) $verified->sum('verified_weight_kg'),
-                'pending_kg' => (float) $mine->where('status', RecyclingStatus::Pending)->sum('weight_kg'),
-                'reward' => (float) $verified->sum('money_earned'),
-                'dropoffs' => $mine->count(),
+                'verified_kg' => (float) $myVerified->sum('verified_weight_kg'),
+                'pending_kg' => (float) $user->recyclingRecords()->where('status', RecyclingStatus::Pending)->sum('weight_kg'),
+                'reward' => (float) $myVerified->sum('money_earned'),
             ],
-            'breakdown' => $this->materialBreakdown($verified),
-            'guideItemCount' => GuideItem::count(),
+            'breakdown' => $this->materialBreakdown($myVerified),
         ]);
     }
 
@@ -67,18 +72,18 @@ class RecyclingController extends Controller
             ]);
 
             foreach ($request->file('photos', []) as $photo) {
-                /** @var UploadedFile $photo */
-                $record->photos()->create([
-                    'photo_path' => $photo->store("uploads/recycling/{$record->id}", config('wastewise.uploads.disk')),
-                ]);
+                $record->photos()->create(PhotoUpload::attributes($photo));
             }
         });
 
-        return redirect()->route('recycling.index')->with('status', 'Drop-off logged. A verifier will confirm the weight at the collection point.');
+        return redirect()
+            ->route('recycling.index')
+            ->with('status', 'Drop-off logged. A verifier will confirm the weight at the collection point.');
     }
 
     /**
-     * Confirm (optionally correcting) or reject a logged drop-off and calculate its proposed reward.
+     * Confirm a drop-off at the weight the verifier measured, or reject it with a reason.
+     * The proposed reward is always calculated from the verified weight.
      */
     public function verify(VerifyRecyclingRecordRequest $request, RecyclingRecord $recycling): RedirectResponse
     {
@@ -91,7 +96,7 @@ class RecyclingController extends Controller
                 'money_earned' => 0,
             ]);
 
-            return back()->with('status', 'Drop-off rejected. The resident can see your note.');
+            return back()->with('status', 'Drop-off rejected. The resident can see your reason.');
         }
 
         $weight = (float) $request->validated('verified_weight_kg');
@@ -106,20 +111,24 @@ class RecyclingController extends Controller
             'verifier_note' => $request->validated('verifier_note'),
         ]);
 
-        return back()->with('status', sprintf('Verified %.2f kg · proposed reward %s %.2f.', $weight, config('wastewise.currency'), $reward));
+        return back()->with('status', sprintf('Verified %.2f kg. Proposed reward: %s %.2f.', $weight, config('wastewise.currency'), $reward));
     }
 
+    /**
+     * Residents can remove a drop-off until it has been verified.
+     */
     public function destroy(RecyclingRecord $recycling): RedirectResponse
     {
         $this->authorize('delete', $recycling);
 
-        Storage::disk(config('wastewise.uploads.disk'))->deleteDirectory("uploads/recycling/{$recycling->id}");
         $recycling->delete();
 
         return redirect()->route('recycling.index')->with('status', 'Drop-off removed.');
     }
 
     /**
+     * Verified kilograms per material, largest first.
+     *
      * @param  Collection<int, RecyclingRecord>  $verified
      * @return Collection<string, array{label: string, kg: float, share: float}>
      */
@@ -129,11 +138,15 @@ class RecyclingController extends Controller
 
         return $verified
             ->groupBy('material_type')
-            ->map(fn (Collection $group, string $material): array => [
-                'label' => config("wastewise.materials.{$material}.label", ucfirst($material)),
-                'kg' => (float) $group->sum('verified_weight_kg'),
-                'share' => $total > 0 ? round((float) $group->sum('verified_weight_kg') / $total * 100, 1) : 0.0,
-            ])
+            ->map(function (Collection $group, string $material) use ($total): array {
+                $kg = (float) $group->sum('verified_weight_kg');
+
+                return [
+                    'label' => config("wastewise.materials.{$material}.label", ucfirst($material)),
+                    'kg' => $kg,
+                    'share' => $total > 0 ? round($kg / $total * 100, 1) : 0.0,
+                ];
+            })
             ->sortByDesc('kg');
     }
 }

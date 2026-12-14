@@ -1,6 +1,6 @@
-<h1 align="center">Mentari Waste</h1>
+<p align="center"><img src="docs/logo.webp" alt="Mentari Waste" width="320"></p>
 
-<p align="center"><strong>Report it. Track it. Recycle it, and get credited for it.</strong></p>
+<p align="center"><strong>See rubbish? Snap it. We'll clear it.</strong></p>
 
 <p align="center">A community waste-management app for Desa Mentari: residents, cleaners and recycling verifiers work from one shared record.</p>
 
@@ -11,10 +11,11 @@
   <a href="#the-two-minute-demo">Two-minute demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#privacy-and-data-boundaries">Privacy</a> ·
-  <a href="#testing">Testing</a>
+  <a href="#deploy-to-vercel">Deploy</a> ·
+  <a href="#contributors">Contributors</a>
 </p>
 
-<p align="center">Built for the <strong>WasteWise Management Hackathon 2026</strong> · Laravel 13 · PHP 8.4 · Blade · Tailwind CSS 4 · SQLite</p>
+<p align="center">Built for the <strong>WasteWise Management Hackathon 2026</strong> · Laravel 13 · PHP 8.4 · Blade · Tailwind CSS 4 · SQLite / Postgres · Vercel</p>
 
 ---
 
@@ -40,7 +41,7 @@ Our Desa Mentari project plan tracks two outcomes: **recycling weight** and **ho
 
 ### A resident spots a problem
 
-1. **Report it in under a minute.** Pick a category (illegal dumping, overflowing bin, missed collection, bulky waste), choose the block, add a landmark and a description. Photos are optional, taken straight from the phone camera.
+1. **Report it in under a minute.** The form is built for one hand on a phone: take a photo first, tap what the problem is (overflowing bin, illegal dumping, missed collection, bulky waste), confirm the block (pre-filled from the household), add a landmark and a few words. The **Send report** button stays pinned to the bottom of the screen. Photos are resized on the phone before upload, so it stays quick on mobile data.
 2. **Confirm the photo is safe to share.** When photos are attached, the resident confirms that they show no faces, car plates or other personal details.
 3. **Follow it.** Every report gets a reference (`WR-0001`) and a status timeline showing who updated it, when, and the cleaner's note.
 4. **Withdraw it** if it was a mistake, while it's still pending.
@@ -68,6 +69,21 @@ A resident types _"empty drink can"_ and gets the answer from the **agreed accep
 
 Only the item description is sent to the AI model: never account details, household information or photos. Management can edit the list in the app.
 
+#### What the guide AI runs on
+
+Out of the box, **no AI API is called.** With `WASTEWISE_AI_API_KEY` empty, the guide uses built-in keyword and phrase matching against the list, which handles everyday descriptions well.
+
+Set the key and the guide also asks an LLM to pick the right item from the list. It works with **any OpenAI-compatible chat completions API**: you only set a base URL, a key and a model name.
+
+| Provider                    | `WASTEWISE_AI_BASE_URL`                                    | Example `WASTEWISE_AI_MODEL` |
+| --------------------------- | ---------------------------------------------------------- | ---------------------------- |
+| OpenAI (default)            | `https://api.openai.com/v1`                                | `gpt-4o-mini`                |
+| Google Gemini (free tier)   | `https://generativelanguage.googleapis.com/v1beta/openai`  | `gemini-2.0-flash`           |
+| Groq (free tier)            | `https://api.groq.com/openai/v1`                           | `llama-3.1-8b-instant`       |
+| Vercel AI Gateway           | `https://ai-gateway.vercel.sh/v1`                          | `openai/gpt-4o-mini`         |
+
+The model only ever chooses an id from the saved list. The answer the resident sees (bin and preparation) always comes from the database.
+
 | Guide result                                   | Guide on a phone                                      | Management dashboard                                         |
 | ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
 | ![Recycling guide match](docs/screenshots/guide.png) | ![Recycling guide on a phone](docs/screenshots/m-guide.png) | ![Management dashboard](docs/screenshots/admin-dashboard.png) |
@@ -93,9 +109,9 @@ A date range can be applied, and the period is always shown. The board shows tot
 | **Resident**           | `resident@demo.test`  | File and withdraw their own reports, log drop-offs, see their own history and reward.     |
 | **Cleaner**            | `cleaner@demo.test`   | See every report, update status with notes, view report photos.                            |
 | **Recycling verifier** | `verifier@demo.test`  | See every drop-off, verify or reject with a measured weight.                               |
-| **Management**         | `admin@demo.test`     | Everything above, plus edit the accepted-materials list and reset the demo data.           |
+| **Management**         | `admin@demo.test`     | Everything above, plus edit the accepted-materials list.                                   |
 
-The password for every demo account is `password`. The sign-in screen has **one-tap buttons** for each role, so the demo works on a phone without typing. New registrations are always residents; staff roles can't be self-assigned.
+The password for every demo account is `password`. While `WASTEWISE_DEMO_MODE=true`, the sign-in screen lists **one-tap buttons** for each role, so the demo works on a phone without typing. Turn demo mode off and they disappear. New registrations are always residents; staff roles can't be self-assigned.
 
 ## Run locally
 
@@ -130,7 +146,7 @@ The demo should start the same way every time:
 php artisan demo:reset
 ```
 
-This wipes reports, drop-offs, photos, the guide list and accounts, then reloads the labelled starting dataset. Management can do the same from the app with **Reset demo data** in the sidebar, which signs everyone out. The command refuses to run when `APP_ENV=production` unless you pass `--force`.
+This wipes reports, drop-offs, photos, the guide list and accounts, then reloads the labelled starting dataset. It refuses to run when `APP_ENV=production` unless you pass `--force`.
 
 ### Configuration
 
@@ -138,7 +154,7 @@ This wipes reports, drop-offs, photos, the guide list and accounts, then reloads
 | --------------------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
 | `APP_NAME`                  | `Mentari Waste`             | Product name shown across the interface.                                                   |
 | `WASTEWISE_COMMUNITY`       | `Desa Mentari`              | Community name.                                                                            |
-| `WASTEWISE_DEMO_MODE`       | `true`                      | Shows demo labels and one-tap accounts, and enables the in-app reset. Set `false` for a real pilot. |
+| `WASTEWISE_DEMO_MODE`       | `true`                      | Shows demo labels and one-tap demo accounts. Set `false` for a real pilot.                  |
 | `WASTEWISE_AI_API_KEY`      | _empty_                     | Key for any **OpenAI-compatible** chat completions API. Leave empty to use keyword matching only. |
 | `WASTEWISE_AI_BASE_URL`     | `https://api.openai.com/v1` | Endpoint base URL. Works with any compatible provider or a local model server.             |
 | `WASTEWISE_AI_MODEL`        | `gpt-4o-mini`               | Model name sent to the endpoint.                                                           |
@@ -155,6 +171,43 @@ Materials, **sample reward rates**, report categories, blocks and upload limits 
 | E-waste            | 0.80                           |
 | Used cooking oil   | 1.00                           |
 
+## Deploy to Vercel
+
+The app ships as a container: Vercel builds the [`Dockerfile`](Dockerfile) (PHP 8.4 on [FrankenPHP](https://frankenphp.dev), following Vercel's _Laravel with Docker_ guide) and routes every request to it via [`vercel.json`](vercel.json). Front-end assets are built inside the image, so there is nothing to commit from `public/build`.
+
+Vercel containers have no shared, persistent disk, so the app keeps everything in the database: records, sessions, cache and photos. You need a hosted **Postgres** database. [Neon](https://neon.tech) works well and can be added from the Vercel Marketplace.
+
+1. **Create the database** and copy its connection string (`postgresql://...`).
+2. **Generate an app key** locally: `php artisan key:generate --show`.
+3. **Import the repository** in Vercel. It detects the Dockerfile; no framework preset is needed.
+4. **Set environment variables** in the Vercel project:
+
+   | Variable              | Value                                              |
+   | --------------------- | -------------------------------------------------- |
+   | `APP_KEY`             | The key from step 2                                |
+   | `APP_URL`             | Your Vercel URL, e.g. `https://mentari-waste.vercel.app` |
+   | `DB_CONNECTION`       | `pgsql`                                            |
+   | `DB_URL`              | The Postgres connection string                     |
+   | `SESSION_DRIVER`      | `database`                                         |
+   | `CACHE_STORE`         | `database`                                         |
+   | `WASTEWISE_DEMO_MODE` | `true` for Demo Day, `false` for a real pilot      |
+   | `WASTEWISE_AI_*`      | Optional, see [the guide AI](#what-the-guide-ai-runs-on) |
+
+5. **Create the tables** from your machine, pointing at the same database. Migrations run as a release step, never on container start:
+
+   ```bash
+   DB_CONNECTION=pgsql DB_URL="postgresql://..." php artisan migrate --force
+   DB_CONNECTION=pgsql DB_URL="postgresql://..." php artisan demo:reset --force   # optional demo data
+   ```
+
+   (PowerShell: set `$env:DB_CONNECTION="pgsql"` and `$env:DB_URL="..."` first.)
+
+6. **Deploy.** Laravel's health check is at `/up`.
+
+The app trusts the platform's proxy (`bootstrap/app.php`), so links and cookies use HTTPS. Logs go to Vercel's runtime logs via `LOG_CHANNEL=stderr`.
+
+The same image runs on any container host (Fly.io, Railway, Render, Cloud Run) with the same environment variables.
+
 ## The two-minute demo
 
 Run `php artisan demo:reset` first. Use a phone, or a desktop browser at phone width. Open the impact board in a second tab: **http://127.0.0.1:8000/impact**.
@@ -162,10 +215,10 @@ Run `php artisan demo:reset` first. Use a phone, or a desktop browser at phone w
 | Time     | Who          | Do this                                                                                                                                               | Point out                                                  |
 | -------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | 0:00     | —            | Show the impact board. Note **2 / 5 reports resolved** and **27.0 kg verified**.                                                                     | Public, anonymous, labelled demo data.                     |
-| 0:15     | Resident     | Sign in with **Resident**. Tap **+** → _Illegal dumping_, Block 3, _"Beside the surau car park"_, a short description, attach a photo, tick the privacy box, **Submit**. | Reference number, private photo, status timeline. |
+| 0:15     | Resident     | Sign in with **Resident**. Tap **Report** → add a photo, _Illegal dumping_, Block 3, _"Beside the surau car park"_, a short description, tick the privacy box, **Send report**. | Reference number, private photo, status timeline. |
 | 0:45     | Cleaner      | Sign out, tap **Cleaner**. The new report is in the queue. Open it → **In progress** with _"Crew on the way"_, then **Resolved** with _"Cleared"_.    | Oldest-first queue, notes go to the resident.              |
 | 1:05     | Resident     | Sign back in as **Resident** and open the report.                                                                                                      | Timeline shows both updates and who made them.             |
-| 1:15     | Verifier     | Sign in as **Verifier** → _To verify_. On Aisyah's **Glass 1.8 kg**, enter **1.5** and **Verify**.                                                    | Measured weight wins, reward calculated instantly.         |
+| 1:15     | Verifier     | Sign in as **Verifier** → **Verify**. On Aisyah's **Glass 1.8 kg**, enter **1.5** and **Verify**.                                                    | Measured weight wins, reward calculated instantly.         |
 | 1:35     | Resident     | Optional: **Guide** tab → _"empty drink can"_ (clear match), then _"bottle"_ (ambiguous).                                                             | Answers come from the saved list; fallback if AI is down.  |
 | 1:50     | —            | Refresh the impact board: **3 / 6 resolved**, **28.5 kg verified**.                                                                                  | Totals update from real records.                           |
 
@@ -183,14 +236,13 @@ flowchart LR
     GC --> M[RecyclingGuideMatcher]
     M -->|description only| AI[(OpenAI-compatible API)]
     M -.->|unavailable| KW[Keyword fallback]
-    RC & YC --> DB[(SQLite)]
-    RC -->|private disk| PH[(Photos)]
+    RC & YC --> DB[(SQLite / Postgres)]
     DB --> IS[ImpactSummary] --> IB[/impact board/]
 ```
 
-- **Server-rendered.** Laravel 13 with Blade components and Tailwind CSS 4. JavaScript is only used for small enhancements: photo previews, one-tap demo sign-in and the live reward estimate. Every form works without it.
+- **Server-rendered.** Laravel 13 with Blade components and Tailwind CSS 4. JavaScript (one small, commented file: [`resources/js/app.js`](resources/js/app.js)) only adds enhancements: photo previews and resizing, the weight stepper, the live reward estimate and one-tap demo sign-in. Every form works without it.
 - **Authorization** is handled by policies (`ReportPolicy`, `RecyclingRecordPolicy`, `GuideItemPolicy`) and a `role:` middleware. Residents can only query their own records.
-- **Photos** are stored on the private `local` disk and served by `PhotoController` only to the uploader and staff. There are no public URLs.
+- **Photos** are resized in the browser (max 1600px JPEG), stored in the database and served by `PhotoController` only to the uploader and staff. There are no public URLs, and nothing depends on a writable disk, which suits serverless hosting.
 - **The guide** (`App\Services\RecyclingGuideMatcher`) asks the model to return an item id from the list, validates that id against the database, and falls back to token and phrase scoring if the call fails or returns something invalid.
 - **Impact figures** (`App\Services\ImpactSummary`) are calculated from the records each time the page loads. Nothing is cached or entered by hand.
 
@@ -239,7 +291,7 @@ erDiagram
 
 | Route                                | Who            | Purpose                                         |
 | ------------------------------------ | -------------- | ----------------------------------------------- |
-| `/`                                  | Public         | Landing page linking to both workflows          |
+| `/`                                  | Public         | Landing page with live community figures        |
 | `/impact`                            | Public         | Anonymous impact board with a date range        |
 | `/login`, `/register`                | Guests         | Sign in (with demo accounts), register a household |
 | `/dashboard`                         | Signed in      | Role-aware home                                 |
@@ -249,7 +301,6 @@ erDiagram
 | `PATCH /recycling/{id}/verify`       | Verifier, Management | Verify or reject a drop-off               |
 | `/recycling/guide`                   | Signed in      | "Can I recycle this?"                           |
 | `/admin/guide-items`                 | Management     | Edit the accepted-materials list                |
-| `POST /admin/demo/reset`             | Management     | Restore the demo dataset                        |
 
 ### Project structure
 
@@ -262,11 +313,13 @@ app/
 ├── Models/                              User, Report, ReportStatusUpdate, RecyclingRecord, GuideItem, photos
 ├── Policies/                            Who can see and change what
 ├── Services/                            RecyclingGuideMatcher, ImpactSummary
-└── Support/DemoDataset.php              Labelled demo accounts and starting records
+├── Support/DemoDataset.php              Labelled demo accounts and starting records
+└── Support/PhotoUpload.php              Turns an uploaded photo into database attributes
 config/wastewise.php                     Materials, sample rates, categories, AI settings
 resources/views/                         Blade pages and components (components/ holds the design system)
 resources/css/app.css                    Tailwind theme and component classes
-tests/Feature/                           39 feature tests
+tests/Feature/                           37 feature tests
+Dockerfile, Caddyfile, vercel.json       Container deployment for Vercel
 ```
 
 ## Privacy and data boundaries
@@ -274,7 +327,7 @@ tests/Feature/                           39 feature tests
 | Data                    | Where it goes                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Name, block, house no.  | Visible to the resident and staff only. Needed to route reports and credit drop-offs. Nothing else is collected. |
-| Report photos           | Private disk, served only to the reporter and staff. Residents confirm that photos contain no faces or personal details. |
+| Report photos           | Stored in the database, served only to the reporter and staff. Residents confirm that photos contain no faces or personal details. |
 | Guide queries           | Only the item description (max 120 characters) and the list of item names are sent to the AI model.      |
 | Impact board            | Aggregates only. No names, addresses or photos, and households are counted once.                          |
 | Demo data               | Fictional people and records, clearly labelled. Don't enter real personal information in a shared demo. |
@@ -287,14 +340,14 @@ Registration can't create staff accounts, sign-in is rate-limited, and every sta
 php artisan test
 ```
 
-**39 feature tests** cover the workflows in the project plan, including:
+**37 feature tests** cover the workflows in the project plan, including:
 
 - Opening the app: the landing page links to both workflows, signed-in users go to their dashboard, every role's dashboard renders.
 - **Updating a ticket:** a cleaner moves a report to resolved, and the resident sees the latest status, note and handler. Residents can't change a status or see another household's reports or photos.
 - **Calculating a reward from a verified weight:** 2.0 kg of metal verified at RM 1.50/kg gives RM 3.00, even when the resident logged 2.4 kg. Rejections need a note and earn nothing; records can't be verified twice.
 - **Impact totals:** a household with two drop-offs is counted once, an unverified weight is excluded, and resolving a report changes the totals. The public page doesn't leak names.
 - **The guide:** clear match, ambiguous description, item missing from the list, a successful AI match that sends only the description, and fallback when the AI service returns an error.
-- **Demo reset:** the command restores the labelled accounts and refuses to run in production; only management can reset from the app.
+- **Demo reset:** the command restores the labelled accounts and refuses to run in production.
 
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint): `vendor/bin/pint`.
 
@@ -305,6 +358,14 @@ Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint): `vend
 - Replace sample reward rates and the sample guide list with the figures agreed with the recycling partner.
 - Pilot baseline vs. follow-up for one disposal area, shown on the impact board with dates.
 
+## Contributors
+
+| | Name | GitHub |
+| --- | --- | --- |
+| <img src="https://github.com/Demonetised1812.png" width="48" alt=""> | **Chu Zheng Yao** | [@Demonetised1812](https://github.com/Demonetised1812) |
+| <img src="https://github.com/jeffyoh312.png" width="48" alt=""> | **Khaled Morshed** | [@jeffyoh312](https://github.com/jeffyoh312) |
+| <img src="https://github.com/ericqaspiel.png" width="48" alt=""> | **Eric Sia Sze Pin** | [@ericqaspiel](https://github.com/ericqaspiel) |
+
 ## License
 
-Released under the [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT License](LICENSE). Copyright © 2026 Chu Zheng Yao, Khaled Morshed and Eric Sia Sze Pin.

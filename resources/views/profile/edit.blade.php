@@ -1,3 +1,4 @@
+{{-- Account details and password. Residents must keep their household details. --}}
 <x-app-layout title="Profile">
     <x-page-header title="Profile" description="Your account and household details." />
 
@@ -11,11 +12,11 @@
                     <x-avatar :user="$user" size="size-11" />
                     <div>
                         <h2 class="card-title">{{ $user->name }}</h2>
-                        <p class="text-xs text-zinc-500">{{ $user->role->label() }}</p>
+                        <p class="text-[13px] text-neutral-500">{{ $user->role->label() }}</p>
                     </div>
                 </div>
             </header>
-            <div class="card-body grid gap-5 sm:grid-cols-2">
+            <div class="p-5 grid gap-5 sm:grid-cols-2">
                 <x-field name="name" label="Name">
                     <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="input" @error('name') aria-invalid="true" @enderror>
                 </x-field>
@@ -24,7 +25,7 @@
                 </x-field>
                 <x-field name="block_number" label="Block" :optional="$user->isStaff()">
                     <select id="block_number" name="block_number" class="input" @unless ($user->isStaff()) required @endunless>
-                        <option value="">—</option>
+                        <option value="">None</option>
                         @foreach (config('wastewise.blocks') as $block)
                             <option value="{{ $block }}" @selected(old('block_number', $user->block_number) == $block)>Block {{ $block }}</option>
                         @endforeach
@@ -38,7 +39,7 @@
 
         <section class="card">
             <header class="card-header"><h2 class="card-title">Change password</h2></header>
-            <div class="card-body grid gap-5 sm:grid-cols-3">
+            <div class="p-5 grid gap-5 sm:grid-cols-3">
                 <x-field name="current_password" label="Current password">
                     <input id="current_password" name="current_password" type="password" autocomplete="current-password" class="input" @error('current_password') aria-invalid="true" @enderror>
                 </x-field>
@@ -52,7 +53,13 @@
         </section>
 
         <div class="flex justify-end">
-            <button class="btn btn-primary">Save changes</button>
+            <button class="btn btn-primary btn-block sm:w-auto sm:px-7">Save changes</button>
         </div>
+    </form>
+
+    {{-- Sign out lives here on phones, where there is no sidebar --}}
+    <form method="POST" action="{{ route('logout') }}" class="mt-10 max-w-3xl border-t border-neutral-200 pt-6 lg:hidden">
+        @csrf
+        <button class="btn btn-outline btn-block"><x-icon name="logout" /> Sign out</button>
     </form>
 </x-app-layout>

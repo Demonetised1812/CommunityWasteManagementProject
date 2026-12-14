@@ -1,29 +1,46 @@
+/*
+|--------------------------------------------------------------------------
+| Mentari Waste design system
+|--------------------------------------------------------------------------
+|
+| Colours come straight from the logo: a deep forest green for text and
+| primary actions, and a fresh lime for highlights. Surfaces are white with
+| thin borders. Keep it flat: no gradients, glows or animated decorations.
+|
+*/
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
 
-    --color-brand-50: #effaf3;
-    --color-brand-100: #d8f3e1;
-    --color-brand-200: #b3e6c6;
-    --color-brand-300: #80d2a3;
-    --color-brand-400: #4bb77c;
-    --color-brand-500: #289b60;
-    --color-brand-600: #1a7d4c;
-    --color-brand-700: #16643f;
-    --color-brand-800: #145034;
-    --color-brand-900: #11422c;
-    --color-brand-950: #082518;
+    /* Forest: logo foreground. 900 is the exact logo green. */
+    --color-forest-50: #f1f6f2;
+    --color-forest-100: #dfeae2;
+    --color-forest-200: #bcd3c3;
+    --color-forest-300: #8fb39b;
+    --color-forest-400: #5f8d6f;
+    --color-forest-500: #3e6f51;
+    --color-forest-600: #2c583e;
+    --color-forest-700: #214631;
+    --color-forest-800: #1a3b28;
+    --color-forest-900: #13341f;
+    --color-forest-950: #0a1f12;
 
-    --color-canvas: #f5f6f3;
-    --color-ink: #17201b;
+    /* Lime: logo background. 400 is the exact logo lime. */
+    --color-lime-50: #f8fcee;
+    --color-lime-100: #eff8d8;
+    --color-lime-200: #e0f0b2;
+    --color-lime-300: #cce78a;
+    --color-lime-400: #b9dd6f;
+    --color-lime-500: #9cc54a;
+    --color-lime-600: #789c33;
+    --color-lime-700: #5a7627;
 
-    --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 1px 1px rgb(16 24 20 / 0.03);
-    --shadow-pop: 0 12px 32px -12px rgb(16 24 20 / 0.25), 0 2px 6px rgb(16 24 20 / 0.06);
+    --color-canvas: #f7f7f5;
 }
 
 @layer base {
@@ -32,222 +49,218 @@
     }
 
     body {
-        @apply bg-canvas text-ink antialiased;
-        font-feature-settings: 'ss01', 'cv11';
+        @apply bg-canvas text-[15px] text-neutral-900 antialiased;
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-brand-500;
+        @apply outline-2 outline-offset-2 outline-forest-900;
     }
 
-    [x-cloak] {
-        display: none !important;
+    summary {
+        @apply cursor-pointer list-none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
     }
 }
 
 @layer components {
-    /* ---------- Buttons ---------- */
+    /* Buttons ------------------------------------------------------------- */
+
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition select-none disabled:pointer-events-none disabled:opacity-50;
+        @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50 sm:h-10;
     }
     .btn svg {
         @apply size-4 shrink-0;
     }
     .btn-primary {
-        @apply bg-brand-600 text-white shadow-card hover:bg-brand-700 active:bg-brand-800;
+        @apply bg-forest-900 text-white hover:bg-forest-800;
     }
-    .btn-secondary {
-        @apply border border-zinc-200 bg-white text-zinc-800 shadow-card hover:border-zinc-300 hover:bg-zinc-50;
+    .btn-lime {
+        @apply bg-lime-400 text-forest-950 hover:bg-lime-300;
+    }
+    .btn-outline {
+        @apply border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50;
     }
     .btn-ghost {
-        @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900;
+        @apply text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900;
     }
     .btn-danger {
-        @apply border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
-    }
-    .btn-dark {
-        @apply bg-zinc-900 text-white hover:bg-zinc-800;
+        @apply border border-neutral-200 bg-white text-red-700 hover:border-red-200 hover:bg-red-50;
     }
     .btn-sm {
-        @apply rounded-md px-2.5 py-1.5 text-xs;
+        @apply h-9 px-3.5 text-[13px] sm:h-8;
     }
-    .btn-lg {
-        @apply px-5 py-3 text-base;
+    .btn-block {
+        @apply h-12 w-full text-[15px];
+    }
+    .btn-icon {
+        @apply size-10 px-0;
     }
 
-    /* ---------- Cards ---------- */
+    /* Surfaces ------------------------------------------------------------ */
+
     .card {
-        @apply rounded-2xl border border-zinc-200/80 bg-white shadow-card;
+        @apply rounded-2xl border border-neutral-200 bg-white;
     }
     .card-header {
-        @apply flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4;
+        @apply flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4;
     }
     .card-title {
-        @apply text-sm font-semibold text-zinc-900;
+        @apply text-[15px] font-semibold text-neutral-900;
     }
-    .card-body {
-        @apply p-5;
+    .section-title {
+        @apply text-base font-semibold tracking-tight text-neutral-900;
     }
 
-    /* ---------- Forms ---------- */
+    /* Forms --------------------------------------------------------------- */
+
     .label {
-        @apply mb-1.5 block text-sm font-medium text-zinc-800;
+        @apply mb-2 block text-sm font-medium text-neutral-900;
     }
     .hint {
-        @apply mt-1.5 text-xs text-zinc-500;
+        @apply mt-1.5 text-[13px] text-neutral-500;
     }
     .field-error {
-        @apply mt-1.5 text-xs font-medium text-rose-600;
+        @apply mt-1.5 text-[13px] font-medium text-red-600;
     }
     .input {
-        @apply block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 shadow-card transition placeholder:text-zinc-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+        @apply block h-12 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-[15px] text-neutral-900 transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-forest-900 focus:outline-none sm:h-11;
+    }
+    textarea.input {
+        @apply h-auto py-3;
     }
     .input[aria-invalid='true'] {
-        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+        @apply border-red-400;
     }
     select.input {
         appearance: none;
-        padding-right: 2.25rem;
-        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2371717a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-        background-position: right 0.6rem center;
+        padding-right: 2.5rem;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23737373' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.85rem center;
         background-repeat: no-repeat;
-        background-size: 1.25rem;
+        background-size: 1.1rem;
     }
     .checkbox {
-        @apply size-4 rounded border-zinc-300 text-brand-600 accent-brand-600;
+        @apply size-5 shrink-0 accent-forest-900;
     }
 
-    /* ---------- Choice chips (radio cards) ---------- */
+    /* Selectable tiles: a radio input inside a label. */
     .choice {
-        @apply relative flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 has-checked:border-brand-500 has-checked:bg-brand-50 has-checked:text-brand-900 has-checked:ring-4 has-checked:ring-brand-500/10 has-focus-visible:ring-4 has-focus-visible:ring-brand-500/25;
+        @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-300 has-checked:border-forest-900 has-checked:bg-lime-100 has-checked:text-forest-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest-900;
     }
     .choice input {
         @apply sr-only;
     }
+    .choice svg {
+        @apply size-5 shrink-0 text-neutral-500;
+    }
+    .choice:has(:checked) svg {
+        @apply text-forest-900;
+    }
 
-    /* ---------- Badges ---------- */
+    /* Status badges ------------------------------------------------------- */
+
     .badge {
-        @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
     }
-    .badge-dot {
-        @apply size-1.5 rounded-full bg-current;
+    .badge-pending {
+        @apply bg-amber-100 text-amber-900;
     }
-    .badge-amber {
-        @apply bg-amber-50 text-amber-800 ring-amber-600/20;
+    .badge-progress {
+        @apply bg-sky-100 text-sky-900;
     }
-    .badge-sky {
-        @apply bg-sky-50 text-sky-800 ring-sky-600/20;
+    .badge-done {
+        @apply bg-lime-200 text-forest-900;
     }
-    .badge-emerald {
-        @apply bg-brand-50 text-brand-800 ring-brand-600/20;
+    .badge-rejected {
+        @apply bg-red-100 text-red-800;
     }
-    .badge-rose {
-        @apply bg-rose-50 text-rose-700 ring-rose-600/20;
-    }
-    .badge-zinc {
-        @apply bg-zinc-100 text-zinc-700 ring-zinc-500/15;
-    }
-    .badge-violet {
-        @apply bg-violet-50 text-violet-700 ring-violet-600/20;
+    .badge-neutral {
+        @apply bg-neutral-100 text-neutral-700;
     }
 
-    /* ---------- Tables ---------- */
+    /* Navigation ---------------------------------------------------------- */
+
+    .nav-link {
+        @apply flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900;
+    }
+    .nav-link svg {
+        @apply size-[18px];
+    }
+    .nav-link[aria-current='page'] {
+        @apply bg-lime-100 text-forest-900;
+    }
+    .nav-heading {
+        @apply px-3 pt-6 pb-2 text-xs font-medium text-neutral-400;
+    }
+
+    .tab {
+        @apply flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-neutral-500;
+    }
+    .tab svg {
+        @apply size-6;
+    }
+    .tab[aria-current='page'] {
+        @apply text-forest-900;
+    }
+
+    /* Filter tabs (All / Pending / ...) */
+    .filters {
+        @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0;
+        scrollbar-width: none;
+    }
+    .filter {
+        @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 text-[13px] font-medium text-neutral-700 hover:border-neutral-300;
+    }
+    .filter[aria-current='true'] {
+        @apply border-forest-900 bg-forest-900 text-white;
+    }
+    .filter-count {
+        @apply text-neutral-400 tabular-nums;
+    }
+    .filter[aria-current='true'] .filter-count {
+        @apply text-lime-300;
+    }
+
+    /* Data ---------------------------------------------------------------- */
+
     .table {
         @apply w-full text-left text-sm;
     }
-    .table thead th {
-        @apply border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-xs font-medium tracking-wide text-zinc-500 uppercase;
+    .table th {
+        @apply border-b border-neutral-200 px-5 py-3 text-xs font-medium text-neutral-500;
     }
-    .table tbody td {
-        @apply border-b border-zinc-100 px-5 py-3.5 align-middle text-zinc-700;
+    .table td {
+        @apply border-b border-neutral-100 px-5 py-4 align-middle;
     }
-    .table tbody tr:last-child td {
+    .table tr:last-child td {
         @apply border-b-0;
     }
-    .table tbody tr.row-link {
-        @apply cursor-pointer transition hover:bg-zinc-50;
+    .bar {
+        @apply h-2 overflow-hidden rounded-full bg-neutral-100;
+    }
+    .bar > span {
+        @apply block h-full rounded-full bg-forest-900;
     }
 
-    /* ---------- Navigation ---------- */
-    .nav-link {
-        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900;
+    .link {
+        @apply font-medium text-forest-900 underline decoration-forest-900/30 underline-offset-4 hover:decoration-forest-900;
     }
-    .nav-link svg {
-        @apply size-[1.15rem] text-zinc-400 transition;
+    .icon-box {
+        @apply grid size-10 shrink-0 place-items-center rounded-xl;
     }
-    .nav-link[aria-current='page'] {
-        @apply bg-white text-zinc-900 shadow-card ring-1 ring-zinc-200/80;
-    }
-    .nav-link[aria-current='page'] svg {
-        @apply text-brand-600;
-    }
-    .nav-section {
-        @apply px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold tracking-wider text-zinc-400 uppercase;
-    }
-    .tab-link {
-        @apply flex flex-1 flex-col items-center gap-1 py-2 text-[0.68rem] font-medium text-zinc-500;
-    }
-    .tab-link svg {
+    .icon-box svg {
         @apply size-5;
     }
-    .tab-link[aria-current='page'] {
-        @apply text-brand-700;
-    }
-
-    /* ---------- Segmented filters ---------- */
-    .segmented {
-        @apply inline-flex items-center gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1;
-    }
-    .segment {
-        @apply inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-600 transition hover:text-zinc-900;
-    }
-    .segment[aria-current='true'] {
-        @apply bg-white text-zinc-900 shadow-card;
-    }
-    .segment-count {
-        @apply rounded-full bg-zinc-200/70 px-1.5 text-xs text-zinc-600 tabular-nums;
-    }
-
-    /* ---------- Misc ---------- */
-    .link {
-        @apply font-medium text-brand-700 underline-offset-4 hover:underline;
-    }
-    .kbd-pill {
-        @apply inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800;
-    }
-    .progress {
-        @apply h-2 w-full overflow-hidden rounded-full bg-zinc-100;
-    }
-    .progress > span {
-        @apply block h-full rounded-full bg-brand-500 transition-[width] duration-700;
-    }
-    .icon-tile {
-        @apply grid size-9 shrink-0 place-items-center rounded-xl;
-    }
-    .icon-tile svg {
-        @apply size-[1.15rem];
-    }
 }
 
-@layer utilities {
-    .pb-safe {
-        padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
-    }
-    .scrollbar-none {
-        scrollbar-width: none;
-    }
-    .scrollbar-none::-webkit-scrollbar {
-        display: none;
-    }
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
-.toast-enter {
-    animation: toast-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-@keyframes toast-in {
-    from {
-        opacity: 0;
-        transform: translateY(-8px) scale(0.98);
-    }
+/* Hide the browser's own "clear search" button; it clashes with the design. */
+input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
 }

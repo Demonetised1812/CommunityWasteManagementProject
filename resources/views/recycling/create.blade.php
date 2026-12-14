@@ -1,60 +1,54 @@
+{{--
+    Log a recycling drop-off. The reward shown is an estimate; the real one is
+    calculated from the weight the verifier measures.
+--}}
 @php($currency = config('wastewise.currency'))
 
-<x-app-layout title="Log drop-off">
-    <x-page-header title="Log a recycling drop-off" description="Record what you brought to the collection point. A verifier will weigh it and confirm your reward." :back="route('recycling.index')" />
+<x-app-layout title="Log recycling" focus>
+    <x-page-header title="Log recycling" description="Bring it to the collection point. A verifier weighs it and confirms your reward." :back="route('recycling.index')" />
 
-    <form method="POST" action="{{ route('recycling.store') }}" enctype="multipart/form-data" data-reward-estimate data-currency="{{ $currency }}" class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <form method="POST" action="{{ route('recycling.store') }}" enctype="multipart/form-data" data-reward-estimate data-currency="{{ $currency }}" class="max-w-2xl space-y-8">
         @csrf
 
-        <div class="card divide-y divide-zinc-100">
-            <fieldset class="card-body">
-                <legend class="label">Material</legend>
-                <div class="mt-1 grid gap-2 sm:grid-cols-2">
-                    @foreach (config('wastewise.materials') as $value => $material)
-                        <label class="choice justify-between">
-                            <span class="flex items-center gap-2.5">
-                                <input type="radio" name="material_type" value="{{ $value }}" data-rate="{{ $material['rate'] }}" @checked(old('material_type', 'paper') === $value) required>
-                                {{ $material['label'] }}
-                            </span>
-                            <span class="text-xs font-normal text-zinc-400">{{ $currency }} {{ number_format($material['rate'], 2) }}/kg</span>
-                        </label>
-                    @endforeach
-                </div>
-                @error('material_type')<p class="field-error">{{ $message }}</p>@enderror
-                <p class="hint">Not sure? <a href="{{ route('recycling.guide') }}" class="link">Ask “Can I recycle this?”</a></p>
-            </fieldset>
-
-            <div class="card-body">
-                <x-field name="weight_kg" label="Approximate weight" hint="Your best estimate — the verifier records the exact weight.">
-                    <div class="relative max-w-xs">
-                        <input id="weight_kg" name="weight_kg" type="number" step="0.1" min="0.1" max="200" inputmode="decimal" value="{{ old('weight_kg') }}" required data-weight placeholder="0.0" class="input pr-12 text-lg font-semibold" @error('weight_kg') aria-invalid="true" @enderror>
-                        <span class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-zinc-400">kg</span>
-                    </div>
-                </x-field>
+        <section>
+            <h2 class="label" id="material-label">1. What are you recycling?</h2>
+            <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby="material-label">
+                @foreach (config('wastewise.materials') as $value => $material)
+                    <label class="choice justify-between">
+                        <input type="radio" name="material_type" value="{{ $value }}" data-rate="{{ $material['rate'] }}" required @checked(old('material_type', 'plastic') === $value)>
+                        <span>{{ $material['label'] }}</span>
+                        <span class="text-[13px] font-normal text-neutral-500">{{ $currency }} {{ number_format($material['rate'], 2) }}/kg</span>
+                    </label>
+                @endforeach
             </div>
+            @error('material_type')<p class="field-error">{{ $message }}</p>@enderror
+        </section>
 
-            <div class="card-body" data-photo-picker>
-                <div class="flex items-center justify-between">
-                    <span class="label mb-0">Photo of your recyclables <span class="font-normal text-zinc-400">· optional</span></span>
-                    <span class="text-xs text-zinc-500" data-photo-count>Up to {{ config('wastewise.uploads.max_photos') }} photos</span>
+        <section>
+            <label for="weight_kg" class="label">2. About how heavy is it?</label>
+            <div data-stepper class="flex items-center gap-2">
+                <button type="button" data-step="-0.5" class="btn btn-outline size-12 shrink-0 px-0" aria-label="Less"><x-icon name="minus" /></button>
+                <div class="relative flex-1">
+                    <input id="weight_kg" name="weight_kg" type="number" step="0.1" min="0.1" max="200" inputmode="decimal" required data-weight value="{{ old('weight_kg', '1.0') }}" class="input h-12 text-center text-lg font-semibold tabular-nums" @error('weight_kg') aria-invalid="true" @enderror>
+                    <span class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-neutral-400">kg</span>
                 </div>
-                <label class="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-4 transition hover:border-brand-300">
-                    <span class="icon-tile bg-white text-zinc-500 shadow-card"><x-icon name="camera" /></span>
-                    <span class="text-sm text-zinc-600">Helps the verifier match your drop-off. Keep faces out of frame.</span>
-                    <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" capture="environment" multiple class="sr-only" data-max="{{ config('wastewise.uploads.max_photos') }}">
-                </label>
-                <div class="mt-3 grid grid-cols-4 gap-2 empty:hidden" data-photo-preview></div>
-                @error('photos.*')<p class="field-error">{{ $message }}</p>@enderror
+                <button type="button" data-step="0.5" class="btn btn-outline size-12 shrink-0 px-0" aria-label="More"><x-icon name="plus" /></button>
             </div>
+            @error('weight_kg')<p class="field-error">{{ $message }}</p>@else<p class="hint">A rough guess is fine. The verifier weighs it properly.</p>@enderror
+        </section>
+
+        <section>
+            <h2 class="label">3. Add a photo <span class="font-normal text-neutral-400">(optional)</span></h2>
+            <x-photo-picker label="Add photo" />
+        </section>
+
+        <div class="flex items-center justify-between rounded-2xl bg-lime-100 p-4">
+            <span class="text-sm text-forest-900">Estimated reward</span>
+            <span class="text-xl font-semibold text-forest-950 tabular-nums" data-reward-output>{{ $currency }} 0.00</span>
         </div>
 
-        <aside class="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
-            <div class="card p-5">
-                <p class="text-sm text-zinc-500">Estimated reward</p>
-                <p class="mt-1 text-3xl font-semibold tracking-tight text-zinc-900 tabular-nums" data-reward-output>{{ $currency }} 0.00</p>
-                <p class="mt-2 text-xs text-zinc-500">Final amount is based on the verified weight. Sample rates shown for the demo.</p>
-            </div>
-            <button type="submit" class="btn btn-primary btn-lg w-full">Log drop-off <x-icon name="arrow-right" /></button>
-        </aside>
+        <div class="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+            <button type="submit" class="btn btn-primary btn-block lg:w-auto lg:px-8">Log drop-off</button>
+        </div>
     </form>
 </x-app-layout>

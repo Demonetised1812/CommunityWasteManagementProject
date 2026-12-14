@@ -18,14 +18,14 @@ enum RecyclingStatus: string
     }
 
     /**
-     * Visual tone used by the status badge component.
+     * Badge style used by the status-badge component (see .badge-* in app.css).
      */
     public function tone(): string
     {
         return match ($this) {
-            self::Pending => 'amber',
-            self::Verified => 'emerald',
-            self::Rejected => 'rose',
+            self::Pending => 'pending',
+            self::Verified => 'done',
+            self::Rejected => 'rejected',
         };
     }
 }

@@ -27,7 +27,7 @@ class StoreReportRequest extends FormRequest
             'category' => ['required', Rule::in(array_keys(config('wastewise.report_categories')))],
             'block_number' => ['required', 'integer', Rule::in(config('wastewise.blocks'))],
             'location_detail' => ['nullable', 'string', 'max:120'],
-            'description' => ['required', 'string', 'min:10', 'max:1000'],
+            'description' => ['required', 'string', 'min:5', 'max:1000'],
             'photos' => ['nullable', 'array', 'max:'.config('wastewise.uploads.max_photos')],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('wastewise.uploads.max_kilobytes')],
             'photo_consent' => ['exclude_without:photos', 'accepted'],
@@ -42,7 +42,7 @@ class StoreReportRequest extends FormRequest
         return [
             'photos.max' => 'You can attach up to :max photos.',
             'photos.*.image' => 'Each attachment must be a photo.',
-            'photos.*.max' => 'Each photo must be smaller than 5 MB.',
+            'photos.*.max' => 'Each photo must be smaller than 3 MB.',
             'photo_consent.accepted' => 'Please confirm your photos do not show faces or personal information.',
         ];
     }

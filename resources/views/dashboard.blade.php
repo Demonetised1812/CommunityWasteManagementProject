@@ -1,175 +1,129 @@
+{{--
+    Home screen. Residents get one big "Report rubbish" action and their own
+    progress. Cleaners, verifiers and management get their work queues first.
+--}}
 @php
-    $role = $user->role;
+    $isResident = ! $user->role->isStaff();
+    $firstName = str($user->name)->before(' ');
     $currency = config('wastewise.currency');
-    $greeting = match (true) {
-        now()->hour < 12 => 'Good morning',
-        now()->hour < 18 => 'Good afternoon',
-        default => 'Good evening',
-    };
 @endphp
 
-<x-app-layout title="Dashboard">
-    <x-page-header :title="$greeting.', '.Str::before($user->name, ' ')" :eyebrow="$role->label().($user->household_label ? ' · '.$user->household_label : '')"
-        :description="match (true) {
-            $role === App\Enums\UserRole::Cleaner => 'Here is what needs attention around the neighbourhood today.',
-            $role === App\Enums\UserRole::Verifier => 'Drop-offs waiting for you to confirm their weight.',
-            $role === App\Enums\UserRole::Admin => 'An overview of reports, recycling and community impact.',
-            default => 'Report a problem or log a recycling drop-off in a few taps.',
-        }">
-        <x-slot:actions>
-            <x-demo-pill class="hidden lg:inline-flex" />
-            @if (! $role->isStaff())
-                <a href="{{ route('recycling.create') }}" class="btn btn-secondary"><x-icon name="recycle" /> Log recycling</a>
-                <a href="{{ route('report.create') }}" class="btn btn-primary"><x-icon name="plus" /> New report</a>
-            @endif
-        </x-slot:actions>
-    </x-page-header>
+<x-app-layout title="Home">
+    <h1 class="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-[28px]">
+        {{ now()->hour < 12 ? 'Good morning' : (now()->hour < 18 ? 'Good afternoon' : 'Good evening') }}, {{ $firstName }}
+    </h1>
+    <p class="mt-1 text-neutral-500">{{ $isResident ? $user->household_label.' · '.config('wastewise.community') : $user->role->label().' · '.config('wastewise.community') }}</p>
 
-    {{-- Staff: work queues --}}
-    @if ($role->isStaff())
-        <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            @if ($role->canHandleReports())
-                <x-stat-card label="Pending reports" :value="$reportCounts->get('pending', 0)" icon="clock" tone="amber" :href="route('report.index', ['status' => 'pending'])" caption="Waiting for pick-up" />
-                <x-stat-card label="In progress" :value="$reportCounts->get('in_progress', 0)" icon="bin" tone="sky" :href="route('report.index', ['status' => 'in_progress'])" caption="Being handled" />
-            @endif
-            @if ($role->canVerifyRecycling())
-                <x-stat-card label="To verify" :value="$verificationQueue->count()" icon="scale" tone="violet" :href="route('recycling.index', ['status' => 'pending'])" caption="Drop-offs awaiting weight" />
-                <x-stat-card label="Verified today" :value="$verifiedToday" icon="check-circle" :href="route('recycling.index', ['status' => 'verified'])" caption="Confirmed by you & team" />
-            @endif
-            @if ($role === App\Enums\UserRole::Cleaner)
-                <x-stat-card label="Resolved" :value="$reportCounts->get('resolved', 0)" icon="check-circle" :href="route('report.index', ['status' => 'resolved'])" caption="All time" />
-                <x-stat-card label="Resolution rate" :value="$impact['resolution_rate'].'%'" icon="chart" tone="zinc" :href="route('impact')" caption="Community-wide" />
-            @endif
-            @if ($role === App\Enums\UserRole::Verifier)
-                <x-stat-card label="Verified recycling" :value="number_format($impact['verified_kg'], 1)" unit="kg" icon="recycle" :href="route('impact')" caption="Community total" />
-                <x-stat-card label="Proposed rewards" :value="$currency.' '.number_format($impact['proposed_rewards'], 2)" icon="wallet" tone="amber" caption="Sample rates" />
-            @endif
+    @if ($isResident)
+        {{-- Main action --}}
+        <a href="{{ route('report.create') }}" class="mt-6 flex items-center gap-4 rounded-3xl bg-forest-900 p-5 text-white transition-colors hover:bg-forest-800 sm:p-6">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-lime-400 text-forest-950"><x-icon name="camera" class="size-7" /></span>
+            <span class="flex-1">
+                <span class="block text-lg font-semibold">Report rubbish</span>
+                <span class="block text-sm text-forest-200">Photo, place, done. Takes about a minute.</span>
+            </span>
+            <x-icon name="chevron-right" class="size-5 text-forest-300" />
+        </a>
+
+        <div class="mt-3 grid grid-cols-2 gap-3">
+            <a href="{{ route('recycling.create') }}" class="card flex flex-col gap-3 p-4 transition-colors hover:border-neutral-300">
+                <span class="icon-box bg-lime-200 text-forest-900"><x-icon name="recycle" /></span>
+                <span><span class="block font-medium text-neutral-900">Log recycling</span><span class="block text-[13px] text-neutral-500">Earn a reward</span></span>
+            </a>
+            <a href="{{ route('recycling.guide') }}" class="card flex flex-col gap-3 p-4 transition-colors hover:border-neutral-300">
+                <span class="icon-box bg-neutral-100 text-neutral-700"><x-icon name="search" /></span>
+                <span><span class="block font-medium text-neutral-900">Which bin?</span><span class="block text-[13px] text-neutral-500">Ask the guide</span></span>
+            </a>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
-            @if ($role->canHandleReports())
-                <section class="card overflow-hidden" aria-labelledby="queue-title">
-                    <header class="card-header">
-                        <h2 id="queue-title" class="card-title">Open reports · oldest first</h2>
-                        <a href="{{ route('report.index') }}" class="link text-sm">Full queue</a>
-                    </header>
-                    <div class="divide-y divide-zinc-100">
-                        @forelse ($reportQueue as $report)
-                            <x-report-row :report="$report" />
-                        @empty
-                            <x-empty-state icon="check-circle" title="All clear" description="No open waste reports right now." />
-                        @endforelse
-                    </div>
-                </section>
-            @endif
-
-            @if ($role->canVerifyRecycling())
-                <section class="card overflow-hidden" aria-labelledby="verify-title">
-                    <header class="card-header">
-                        <h2 id="verify-title" class="card-title">Waiting for verification</h2>
-                        <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="link text-sm">Verify now</a>
-                    </header>
-                    <div class="divide-y divide-zinc-100">
-                        @forelse ($verificationQueue as $record)
-                            <a href="{{ route('recycling.index', ['status' => 'pending']) }}#record-{{ $record->id }}" class="flex items-center gap-4 px-5 py-3.5 transition hover:bg-zinc-50">
-                                <span class="icon-tile bg-violet-50 text-violet-600"><x-icon name="scale" /></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-sm font-semibold text-zinc-900">{{ $record->material_label }}</span>
-                                    <span class="block truncate text-xs text-zinc-500">{{ $record->user?->household_label }} · {{ $record->created_at->diffForHumans() }}</span>
-                                </span>
-                                <span class="text-sm font-semibold text-zinc-900 tabular-nums">{{ number_format($record->weight_kg, 1) }} kg</span>
-                            </a>
-                        @empty
-                            <x-empty-state icon="check-circle" title="Nothing to verify" description="New drop-offs will appear here." />
-                        @endforelse
-                    </div>
-                </section>
-            @endif
-
-            @if ($role === App\Enums\UserRole::Admin)
-                <section class="card p-5 lg:col-span-2">
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-start gap-4">
-                            <span class="icon-tile size-11 bg-brand-50 text-brand-600"><x-icon name="chart" class="size-5" /></span>
-                            <div>
-                                <h2 class="font-semibold text-zinc-900">Community impact</h2>
-                                <p class="mt-1 text-sm text-zinc-500">{{ number_format($impact['verified_kg'], 1) }} kg verified · {{ $impact['participating_households'] }} of {{ $impact['registered_households'] }} households · {{ $impact['reports_resolved'] }}/{{ $impact['reports_submitted'] }} reports resolved</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2">
-                            <a href="{{ route('admin.guide-items.index') }}" class="btn btn-secondary"><x-icon name="list" /> Edit guide list</a>
-                            <a href="{{ route('impact') }}" class="btn btn-primary">Impact board <x-icon name="arrow-right" /></a>
-                        </div>
-                    </div>
-                </section>
-            @endif
-        </div>
-    @else
-        {{-- Resident view --}}
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <x-stat-card label="Open reports" :value="$myStats['open_reports']" icon="report" tone="amber" :href="route('report.index')" :caption="$myStats['resolved_reports'].' resolved so far'" />
-            <x-stat-card label="Verified recycling" :value="number_format($myStats['verified_kg'], 1)" unit="kg" icon="recycle" :href="route('recycling.index')" :caption="number_format($myStats['pending_kg'], 1).' kg awaiting verification'" />
-            <x-stat-card label="Proposed reward" :value="$currency.' '.number_format($myStats['reward'], 2)" icon="wallet" tone="violet" :href="route('recycling.index')" caption="Based on sample rates" />
-            <x-stat-card label="Drop-offs logged" :value="$myStats['dropoffs']" icon="scale" tone="sky" :href="route('recycling.index')" caption="Since you joined" />
+        {{-- Personal progress --}}
+        <div class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <x-stat label="Your reward" :value="$currency.' '.number_format($myStats['reward'], 2)" :href="route('recycling.index')" />
+            <x-stat label="Recycled" :value="number_format($myStats['verified_kg'], 1)" unit="kg" :note="$myStats['pending_kg'] > 0 ? number_format($myStats['pending_kg'], 1).' kg awaiting check' : null" />
+            <x-stat label="Open reports" :value="$myStats['open_reports']" :href="route('report.index')" />
+            <x-stat label="Cleared" :value="$myStats['resolved_reports']" note="reports resolved" />
         </div>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <section class="card overflow-hidden" aria-labelledby="my-reports">
-                <header class="card-header">
-                    <h2 id="my-reports" class="card-title">Your recent reports</h2>
-                    <a href="{{ route('report.index') }}" class="link text-sm">View all</a>
-                </header>
-                <div class="divide-y divide-zinc-100">
-                    @forelse ($myReports as $report)
-                        <x-report-row :report="$report" />
-                    @empty
-                        <x-empty-state icon="report" title="No reports yet" description="Spotted illegal dumping or an overflowing bin? Let the cleaning crew know.">
-                            <a href="{{ route('report.create') }}" class="btn btn-primary"><x-icon name="plus" /> New report</a>
-                        </x-empty-state>
-                    @endforelse
-                </div>
-            </section>
-
-            <div class="flex flex-col gap-6">
-                <a href="{{ route('recycling.guide') }}" class="card group relative overflow-hidden p-5 transition hover:shadow-pop">
-                    <div class="absolute -top-10 -right-10 size-40 rounded-full bg-violet-100/60 blur-2xl"></div>
-                    <span class="icon-tile relative bg-violet-50 text-violet-600"><x-icon name="sparkles" /></span>
-                    <h2 class="relative mt-4 font-semibold text-zinc-900">Can I recycle this?</h2>
-                    <p class="relative mt-1 text-sm text-zinc-500">Describe an item and we'll tell you which bin it goes in and how to prepare it.</p>
-                    <span class="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700">Ask the guide <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-0.5" /></span>
-                </a>
-
-                <section class="card overflow-hidden" aria-labelledby="my-recycling">
-                    <header class="card-header">
-                        <h2 id="my-recycling" class="card-title">Recent drop-offs</h2>
-                        <a href="{{ route('recycling.index') }}" class="link text-sm">History</a>
-                    </header>
-                    <ul class="divide-y divide-zinc-100">
-                        @forelse ($myRecycling as $record)
-                            <li class="flex items-center justify-between gap-3 px-5 py-3">
-                                <span class="min-w-0">
-                                    <span class="block truncate text-sm font-medium text-zinc-900">{{ $record->material_label }}</span>
-                                    <span class="block text-xs text-zinc-500">{{ $record->created_at->format('j M') }} · {{ number_format($record->effective_weight, 1) }} kg</span>
-                                </span>
-                                <x-status-badge :status="$record->status" />
-                            </li>
-                        @empty
-                            <li><x-empty-state icon="recycle" title="No drop-offs yet" description="Log your first recycling drop-off to start earning." /></li>
-                        @endforelse
-                    </ul>
-                </section>
+        <section class="mt-8">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="section-title">Your reports</h2>
+                @if ($myReports->isNotEmpty())<a href="{{ route('report.index') }}" class="text-sm font-medium text-forest-800">See all</a>@endif
             </div>
-        </div>
-
-        <section class="mt-6 overflow-hidden rounded-2xl bg-brand-900 p-6 text-white sm:p-8">
-            <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                    <p class="text-sm font-medium text-brand-200">{{ config('wastewise.community') }} this season</p>
-                    <p class="mt-2 text-2xl font-semibold tracking-tight">{{ number_format($impact['verified_kg'], 1) }} kg recycled by {{ $impact['participating_households'] }} households</p>
-                    <p class="mt-1 text-sm text-brand-100/80">{{ $impact['reports_resolved'] }} of {{ $impact['reports_submitted'] }} waste reports resolved · {{ $impact['participation_rate'] }}% household participation</p>
-                </div>
-                <a href="{{ route('impact') }}" class="btn shrink-0 bg-white text-brand-900 hover:bg-brand-50">See the impact board <x-icon name="arrow-right" /></a>
+            <div class="card divide-y divide-neutral-100 overflow-hidden">
+                @forelse ($myReports as $report)
+                    <x-report-row :report="$report" />
+                @empty
+                    <x-empty-state icon="report" title="No reports yet" description="Spotted dumping or an overflowing bin? Report it and follow the clean-up here." />
+                @endforelse
             </div>
         </section>
     @endif
+
+    {{-- Cleaner / management: open reports, oldest first --}}
+    @isset($reportQueue)
+        <div class="mt-6 grid grid-cols-3 gap-3">
+            @foreach (App\Enums\ReportStatus::cases() as $status)
+                <x-stat :label="$status->label()" :value="$reportCounts[$status->value] ?? 0" :href="route('report.index', ['status' => $status->value])" />
+            @endforeach
+        </div>
+
+        <section class="mt-8">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="section-title">Needs attention</h2>
+                <a href="{{ route('report.index') }}" class="text-sm font-medium text-forest-800">Open queue</a>
+            </div>
+            <div class="card divide-y divide-neutral-100 overflow-hidden">
+                @forelse ($reportQueue as $report)
+                    <x-report-row :report="$report" show-household />
+                @empty
+                    <x-empty-state icon="check" title="All clear" description="Every report has been resolved." />
+                @endforelse
+            </div>
+        </section>
+    @endisset
+
+    {{-- Verifier / management: drop-offs waiting to be weighed --}}
+    @isset($verificationQueue)
+        <section class="mt-8">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="section-title">Waiting for verification</h2>
+                <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="text-sm font-medium text-forest-800">Verify now</a>
+            </div>
+            <div class="card divide-y divide-neutral-100 overflow-hidden">
+                @forelse ($verificationQueue as $record)
+                    <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-neutral-50 sm:px-5">
+                        <span class="icon-box bg-lime-100 text-forest-900"><x-icon name="scale" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-medium text-neutral-900">{{ $record->material_label }} · {{ number_format($record->weight_kg, 1) }} kg</span>
+                            <span class="block text-[13px] text-neutral-500">{{ $record->user->household_label }} · {{ $record->created_at->diffForHumans(short: true) }}</span>
+                        </span>
+                        <x-icon name="chevron-right" class="size-4 text-neutral-400" />
+                    </a>
+                @empty
+                    <x-empty-state icon="check" title="Nothing to verify" :description="$verifiedToday.' verified today.'" />
+                @endforelse
+            </div>
+        </section>
+    @endisset
+
+    {{-- Community snapshot, for everyone --}}
+    <section class="mt-8">
+        <div class="mb-3 flex items-center justify-between">
+            <h2 class="section-title">Community so far</h2>
+            <a href="{{ route('impact') }}" class="text-sm font-medium text-forest-800">Impact board</a>
+        </div>
+        <div class="card grid grid-cols-2 divide-neutral-100 sm:grid-cols-4 sm:divide-x">
+            @foreach ([
+                ['Recycled', number_format($impact['verified_kg'], 1).' kg'],
+                ['Households', $impact['participation_rate'].'%'],
+                ['Resolved', $impact['resolution_rate'].'%'],
+                ['Avg. clear time', $impact['average_resolution_hours'] !== null ? $impact['average_resolution_hours'].' h' : 'n/a'],
+            ] as [$label, $value])
+                <div class="p-4 sm:p-5">
+                    <p class="text-[13px] text-neutral-500">{{ $label }}</p>
+                    <p class="mt-1 text-xl font-semibold text-neutral-900 tabular-nums">{{ $value }}</p>
+                </div>
+            @endforeach
+        </div>
+    </section>
 </x-app-layout>

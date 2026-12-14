@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->redirectUsersTo(fn () => route('dashboard'));
+
+        // Vercel (and most hosts) sit behind a proxy that terminates HTTPS.
+        // Trusting it lets Laravel generate https:// links and secure cookies.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

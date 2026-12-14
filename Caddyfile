@@ -1,0 +1,9 @@
+# FrankenPHP web server config: serve files from public/ and send everything
+# else to Laravel's public/index.php.
+:{$PORT:80} {
+    root * /app/public
+    encode zstd gzip
+    php_server {
+        try_files {path} index.php
+    }
+}

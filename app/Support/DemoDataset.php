@@ -12,7 +12,7 @@ use Database\Seeders\GuideItemSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Builds the labelled demo dataset used for Demo Day and restores it on request.
@@ -38,20 +38,20 @@ class DemoDataset
     /**
      * The labelled demo accounts shown on the sign-in screen.
      *
-     * @return list<array{email: string, name: string, role: UserRole, block: int|null, house: string|null, description: string}>
+     * @return list<array{email: string, name: string, role: UserRole, block: int|null, house: string|null}>
      */
     public static function accounts(): array
     {
         return [
-            ['email' => 'resident@demo.test', 'name' => 'Aisyah Rahman', 'role' => UserRole::Resident, 'block' => 3, 'house' => '12', 'description' => 'Files reports and logs recycling'],
-            ['email' => 'cleaner@demo.test', 'name' => 'Rahim Osman', 'role' => UserRole::Cleaner, 'block' => null, 'house' => null, 'description' => 'Resolves waste reports'],
-            ['email' => 'verifier@demo.test', 'name' => 'Siti Hajar', 'role' => UserRole::Verifier, 'block' => null, 'house' => null, 'description' => 'Verifies recycling weights'],
-            ['email' => 'admin@demo.test', 'name' => 'Nadia Ismail', 'role' => UserRole::Admin, 'block' => null, 'house' => null, 'description' => 'Full access and guide editor'],
+            ['email' => 'resident@demo.test', 'name' => 'Aisyah Rahman', 'role' => UserRole::Resident, 'block' => 3, 'house' => '12'],
+            ['email' => 'cleaner@demo.test', 'name' => 'Rahim Osman', 'role' => UserRole::Cleaner, 'block' => null, 'house' => null],
+            ['email' => 'verifier@demo.test', 'name' => 'Siti Hajar', 'role' => UserRole::Verifier, 'block' => null, 'house' => null],
+            ['email' => 'admin@demo.test', 'name' => 'Nadia Ismail', 'role' => UserRole::Admin, 'block' => null, 'house' => null],
         ];
     }
 
     /**
-     * Wipe every workflow table and uploaded photo, then seed the starting dataset again.
+     * Wipe every workflow table (photos included), then seed the starting dataset again.
      */
     public function reset(): void
     {
@@ -60,8 +60,6 @@ class DemoDataset
                 DB::table($table)->delete();
             }
         });
-
-        Storage::disk(config('wastewise.uploads.disk'))->deleteDirectory('uploads');
 
         $this->seed();
     }
@@ -92,8 +90,9 @@ class DemoDataset
             ['Hafiz Zulkifli', 9, '30'],
         ])->map(fn (array $neighbour, int $index): User => User::factory()->create([
             'name' => $neighbour[0],
-            'email' => 'household'.($index + 2).'@demo.test',
-            'password' => $password,
+            // Background households for the impact board. They can't sign in.
+            'email' => 'household'.($index + 2).'@example.com',
+            'password' => Str::random(40),
             'block_number' => $neighbour[1],
             'house_number' => $neighbour[2],
         ]));

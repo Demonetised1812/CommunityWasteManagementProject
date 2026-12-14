@@ -5,21 +5,14 @@ namespace Tests\Feature;
 use App\Enums\ReportStatus;
 use App\Models\Report;
 use App\Models\User;
+use App\Support\PhotoUpload;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class WasteReportTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Storage::fake('local');
-    }
 
     public function test_a_resident_can_submit_a_report_with_a_photo(): void
     {
@@ -41,7 +34,8 @@ class WasteReportTest extends TestCase
         $this->assertTrue($report->user->is($resident));
         $this->assertCount(1, $report->photos);
         $this->assertCount(1, $report->statusUpdates);
-        Storage::disk('local')->assertExists($report->photos->first()->photo_path);
+        $this->assertSame('image/jpeg', $report->photos->first()->mime_type);
+        $this->assertNotEmpty($report->photos->first()->data);
     }
 
     public function test_photos_require_the_privacy_confirmation(): void
@@ -115,7 +109,7 @@ class WasteReportTest extends TestCase
         $owner = User::factory()->create();
         $neighbour = User::factory()->create();
         $report = Report::factory()->for($owner)->create(['description' => 'Owner only report text']);
-        $photo = $report->photos()->create(['photo_path' => UploadedFile::fake()->image('a.jpg')->store('uploads/reports/'.$report->id, 'local')]);
+        $photo = $report->photos()->create(PhotoUpload::attributes(UploadedFile::fake()->image('a.jpg')));
 
         $this->actingAs($neighbour)->get(route('report.show', $report))->assertForbidden();
         $this->actingAs($neighbour)->get(route('photos.report', $photo))->assertForbidden();
@@ -127,8 +121,8 @@ class WasteReportTest extends TestCase
 
     public function test_cleaners_see_the_whole_queue_and_can_filter_it(): void
     {
-        Report::factory()->create(['description' => 'Pending report one']);
-        Report::factory()->resolved()->create(['description' => 'Resolved report two']);
+        Report::factory()->create(['location_detail' => 'Pending report one']);
+        Report::factory()->resolved()->create(['location_detail' => 'Resolved report two']);
 
         $this->actingAs(User::factory()->cleaner()->create())
             ->get(route('report.index', ['status' => 'pending']))

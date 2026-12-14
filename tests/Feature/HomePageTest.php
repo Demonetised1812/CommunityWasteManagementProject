@@ -15,9 +15,9 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee(route('report.create'))
-            ->assertSee(route('recycling.index'))
-            ->assertSee('Community impact');
+            ->assertSee(route('register'))
+            ->assertSee(route('login'))
+            ->assertSee(route('impact'));
     }
 
     public function test_signed_in_users_are_sent_to_their_dashboard(): void
@@ -30,7 +30,7 @@ class HomePageTest extends TestCase
     public function test_dashboard_renders_for_every_role(): void
     {
         foreach ([User::factory()->create(), User::factory()->cleaner()->create(), User::factory()->verifier()->create(), User::factory()->admin()->create()] as $user) {
-            $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee($user->role->label());
+            $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee(str($user->name)->before(' ')->toString());
         }
     }
 

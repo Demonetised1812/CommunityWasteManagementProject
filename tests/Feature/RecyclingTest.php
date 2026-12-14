@@ -55,7 +55,7 @@ class RecyclingTest extends TestCase
             ->get(route('recycling.index'))
             ->assertOk()
             ->assertSee('RM 1.00')
-            ->assertSee('5.0 kg verified');
+            ->assertSee('5.0');
     }
 
     public function test_a_rejection_needs_a_note_and_earns_nothing(): void
@@ -101,9 +101,10 @@ class RecyclingTest extends TestCase
     public function test_residents_only_see_their_own_drop_offs(): void
     {
         $resident = User::factory()->create();
-        RecyclingRecord::factory()->for(User::factory()->create(['name' => 'Other Household']))->create();
+        $neighbour = User::factory()->create(['block_number' => 7, 'house_number' => '7B']);
+        RecyclingRecord::factory()->for($neighbour)->create();
 
-        $this->actingAs($resident)->get(route('recycling.index'))->assertOk()->assertDontSee('Other Household');
-        $this->actingAs(User::factory()->verifier()->create())->get(route('recycling.index'))->assertOk()->assertSee('Other Household');
+        $this->actingAs($resident)->get(route('recycling.index'))->assertOk()->assertDontSee($neighbour->household_label);
+        $this->actingAs(User::factory()->verifier()->create())->get(route('recycling.index'))->assertOk()->assertSee($neighbour->household_label);
     }
 }

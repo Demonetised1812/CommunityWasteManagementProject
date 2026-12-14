@@ -21,7 +21,6 @@ class RecyclingGuideController extends Controller
             'query' => $query,
             'result' => $query !== '' ? $matcher->match($query) : null,
             'items' => GuideItem::query()->orderByDesc('accepted')->orderBy('material')->orderBy('name')->get()->groupBy('material_label'),
-            'aiConfigured' => $matcher->aiIsConfigured(),
         ]);
     }
 }

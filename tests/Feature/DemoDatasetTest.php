@@ -32,22 +32,4 @@ class DemoDatasetTest extends TestCase
 
         $this->artisan('demo:reset')->assertFailed();
     }
-
-    public function test_management_can_reset_the_demo_from_the_app(): void
-    {
-        app(DemoDataset::class)->seed();
-        $admin = User::firstWhere('email', 'admin@demo.test');
-        Report::factory()->create(['description' => 'Added during the demo']);
-
-        $this->actingAs($admin)->post(route('admin.demo.reset'))->assertRedirect(route('login'));
-
-        $this->assertGuest();
-        $this->assertDatabaseMissing('reports', ['description' => 'Added during the demo']);
-        $this->assertDatabaseHas('users', ['email' => 'resident@demo.test']);
-    }
-
-    public function test_residents_cannot_reset_the_demo(): void
-    {
-        $this->actingAs(User::factory()->create())->post(route('admin.demo.reset'))->assertForbidden();
-    }
 }

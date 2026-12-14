@@ -18,14 +18,14 @@ enum ReportStatus: string
     }
 
     /**
-     * Visual tone used by the status badge component.
+     * Badge style used by the status-badge component (see .badge-* in app.css).
      */
     public function tone(): string
     {
         return match ($this) {
-            self::Pending => 'amber',
-            self::InProgress => 'sky',
-            self::Resolved => 'emerald',
+            self::Pending => 'pending',
+            self::InProgress => 'progress',
+            self::Resolved => 'done',
         };
     }
 

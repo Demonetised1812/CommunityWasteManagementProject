@@ -59,27 +59,26 @@ return [
     */
 
     'report_categories' => [
-        'illegal_dumping' => 'Illegal dumping',
-        'overflowing_bin' => 'Overflowing bin',
-        'missed_collection' => 'Missed collection',
-        'bulky_waste' => 'Bulky waste',
-        'other' => 'Other',
+        'overflowing_bin' => ['label' => 'Overflowing bin', 'icon' => 'bin'],
+        'illegal_dumping' => ['label' => 'Illegal dumping', 'icon' => 'truck'],
+        'missed_collection' => ['label' => 'Missed collection', 'icon' => 'clock'],
+        'bulky_waste' => ['label' => 'Bulky waste', 'icon' => 'sofa'],
+        'other' => ['label' => 'Something else', 'icon' => 'more'],
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | Uploads
+    | Photo Uploads
     |--------------------------------------------------------------------------
     |
-    | Photos are stored on the private "local" disk and only served to the
-    | reporter and staff through an authorised route.
+    | Photos are resized in the browser and stored in the database, so they
+    | work on serverless hosting. Limits are per photo, in kilobytes.
     |
     */
 
     'uploads' => [
-        'disk' => 'local',
-        'max_photos' => 4,
-        'max_kilobytes' => 5120,
+        'max_photos' => 3,
+        'max_kilobytes' => 3072,
     ],
 
     /*

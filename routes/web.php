@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\DemoResetController;
 use App\Http\Controllers\Admin\GuideItemController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -42,6 +41,5 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('guide-items', GuideItemController::class)->except('show');
-        Route::post('/demo/reset', DemoResetController::class)->name('demo.reset');
     });
 });

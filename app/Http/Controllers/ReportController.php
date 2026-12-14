@@ -6,17 +6,19 @@ use App\Enums\ReportStatus;
 use App\Http\Requests\StoreReportRequest;
 use App\Http\Requests\UpdateReportStatusRequest;
 use App\Models\Report;
+use App\Support\PhotoUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
+/**
+ * Waste reports: residents file and follow them, cleaners resolve them.
+ */
 class ReportController extends Controller
 {
     /**
-     * Residents see their own reports; cleaners and management see the whole community queue.
+     * List reports. Residents see their own; cleaners and management see everyone's.
      */
     public function index(Request $request): View
     {
@@ -24,24 +26,30 @@ class ReportController extends Controller
         $status = ReportStatus::tryFrom((string) $request->query('status'));
         $search = trim((string) $request->query('q'));
 
-        $base = Report::query()->visibleTo($user);
-
-        $reports = (clone $base)
-            ->with(['user:id,name,block_number,house_number', 'photos:id,report_id'])
+        $reports = Report::query()
+            ->visibleTo($user)
+            ->with('user:id,name,block_number,house_number')
+            ->withCount('photos')
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('description', 'like', "%{$search}%")
-                        ->orWhere('location_detail', 'like', "%{$search}%");
-                });
-            })
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('description', 'like', "%{$search}%")
+                    ->orWhere('location_detail', 'like', "%{$search}%");
+            }))
             ->latest()
-            ->paginate(10)
+            ->paginate(15)
             ->withQueryString();
 
-        return view('reporting.index', [
+        // Number of reports in each status, for the filter tabs.
+        $counts = Report::query()
+            ->visibleTo($user)
+            ->toBase()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('reports.index', [
             'reports' => $reports,
-            'counts' => (clone $base)->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'counts' => $counts,
             'status' => $status,
             'search' => $search,
             'isStaffView' => $user->role->canHandleReports(),
@@ -50,9 +58,12 @@ class ReportController extends Controller
 
     public function create(Request $request): View
     {
-        return view('reporting.create', ['defaultBlock' => $request->user()->block_number]);
+        return view('reports.create', ['defaultBlock' => $request->user()->block_number]);
     }
 
+    /**
+     * Save a new report with its photos and the first entry in its timeline.
+     */
     public function store(StoreReportRequest $request): RedirectResponse
     {
         $report = DB::transaction(function () use ($request): Report {
@@ -68,27 +79,34 @@ class ReportController extends Controller
             ]);
 
             foreach ($request->file('photos', []) as $photo) {
-                /** @var UploadedFile $photo */
-                $report->photos()->create([
-                    'photo_path' => $photo->store("uploads/reports/{$report->id}", config('wastewise.uploads.disk')),
-                ]);
+                $report->photos()->create(PhotoUpload::attributes($photo));
             }
 
             return $report;
         });
 
-        return redirect()->route('report.show', $report)->with('status', "Report {$report->reference} submitted. We'll keep you posted here.");
+        return redirect()
+            ->route('report.show', $report)
+            ->with('status', "Thanks! Report {$report->reference} has been sent to the cleaning crew.");
     }
 
     public function show(Report $report): View
     {
         $this->authorize('view', $report);
 
-        $report->load(['user:id,name,block_number,house_number', 'assignee:id,name', 'photos', 'statusUpdates.user:id,name,role']);
+        $report->load([
+            'user:id,name,block_number,house_number',
+            'assignee:id,name',
+            'photos:id,report_id',
+            'statusUpdates.user:id,name,role',
+        ]);
 
-        return view('reporting.show', ['report' => $report]);
+        return view('reports.show', ['report' => $report]);
     }
 
+    /**
+     * Move a report to a new status and record who did it in the timeline.
+     */
     public function updateStatus(UpdateReportStatusRequest $request, Report $report): RedirectResponse
     {
         $status = $request->enum('status', ReportStatus::class);
@@ -110,11 +128,13 @@ class ReportController extends Controller
         return back()->with('status', "{$report->reference} marked as {$status->label()}.");
     }
 
+    /**
+     * Residents can withdraw a report until the crew has started on it.
+     */
     public function destroy(Report $report): RedirectResponse
     {
         $this->authorize('delete', $report);
 
-        Storage::disk(config('wastewise.uploads.disk'))->deleteDirectory("uploads/reports/{$report->id}");
         $report->delete();
 
         return redirect()->route('report.index')->with('status', 'Report withdrawn.');

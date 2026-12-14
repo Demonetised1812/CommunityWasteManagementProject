@@ -1,3 +1,4 @@
+{{-- Management: add or edit one item in the recycling guide. --}}
 <x-app-layout :title="$item->exists ? 'Edit item' : 'Add item'">
     <x-page-header :title="$item->exists ? 'Edit “'.$item->name.'”' : 'Add a guide item'" :back="route('admin.guide-items.index')" />
 
@@ -5,7 +6,7 @@
         @csrf
         @if ($item->exists) @method('PUT') @endif
 
-        <div class="card-body grid gap-5 sm:grid-cols-2">
+        <div class="p-5 grid gap-5 sm:grid-cols-2">
             <x-field name="name" label="Item name" class="sm:col-span-2">
                 <input id="name" name="name" type="text" value="{{ old('name', $item->name) }}" required maxlength="80" placeholder="e.g. Drink can" class="input" @error('name') aria-invalid="true" @enderror>
             </x-field>
@@ -39,7 +40,7 @@
             </x-field>
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-zinc-100 px-5 py-4">
+        <div class="flex justify-end gap-2 border-t border-neutral-100 px-5 py-4">
             <a href="{{ route('admin.guide-items.index') }}" class="btn btn-ghost">Cancel</a>
             <button class="btn btn-primary">{{ $item->exists ? 'Save changes' : 'Add item' }}</button>
         </div>

@@ -1,16 +1,15 @@
+{{-- Error page (403). --}}
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>You don't have access to this page · {{ config('app.name') }}</title>
-    @vite(['resources/css/app.css'])
+    <x-head title="Not allowed" />
 </head>
-<body class="grid h-full place-items-center p-6">
-    <div class="max-w-md text-center">
-        <p class="font-mono text-sm font-semibold text-brand-600">403</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-zinc-900">You don't have access to this page</h1>
-        <p class="mt-2 text-zinc-500">This area is for a different role. If you think this is a mistake, contact the community office.</p>
+<body class="grid min-h-dvh place-items-center bg-white p-6">
+    <div class="max-w-sm text-center">
+        <x-logo :wordmark="false" size="size-12" class="mx-auto" />
+        <p class="mt-8 text-sm font-medium text-neutral-400">Error 403</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">Not allowed</h1>
+        <p class="mt-2 text-neutral-500">You don't have access to this page. If you think you should, ask community management.</p>
         <a href="{{ url('/') }}" class="btn btn-primary mt-6">Go home</a>
     </div>
 </body>

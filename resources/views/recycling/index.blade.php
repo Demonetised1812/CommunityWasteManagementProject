@@ -1,156 +1,119 @@
+{{--
+    Recycling. Residents see their reward and history.
+    Verifiers see every drop-off and can confirm or reject the pending ones.
+--}}
 @php($currency = config('wastewise.currency'))
 
-<x-app-layout :title="$isVerifier ? 'Verification' : 'Recycling'">
+<x-app-layout :title="$isVerifier ? 'Verify recycling' : 'Recycling'">
     <x-page-header
-        :title="$isVerifier ? 'Recycling verification' : 'Recycling'"
-        :description="$isVerifier ? 'Weigh each drop-off at the collection point, confirm or correct the weight, and the proposed reward is calculated for you.' : 'Log drop-offs, see what has been verified, and track your proposed reward.'">
-        <x-slot:actions>
-            <a href="{{ route('recycling.guide') }}" class="btn btn-secondary"><x-icon name="sparkles" /> Can I recycle this?</a>
-            @unless ($isVerifier)
+        :title="$isVerifier ? 'Verify recycling' : 'Recycling'"
+        :description="$isVerifier ? 'Weigh each drop-off and confirm it. Rewards are calculated from the weight you enter.' : 'Your verified recycling and the reward it has earned.'">
+        @unless ($isVerifier)
+            <x-slot:actions>
                 <a href="{{ route('recycling.create') }}" class="btn btn-primary"><x-icon name="plus" /> Log drop-off</a>
-            @endunless
-        </x-slot:actions>
+            </x-slot:actions>
+        @endunless
     </x-page-header>
 
     @unless ($isVerifier)
-        <div class="mb-6 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-            <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-6 text-white shadow-pop">
-                <div class="absolute -right-12 -bottom-16 size-56 rounded-full bg-white/5"></div>
-                <div class="absolute top-6 right-6 opacity-20"><x-icon name="recycle" class="size-16" /></div>
-                <p class="text-sm font-medium text-brand-100">Your proposed reward</p>
-                <p class="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{{ $currency }} {{ number_format($totals['reward'], 2) }}</p>
-                <p class="mt-1 text-sm text-brand-100/80">From {{ number_format($totals['verified_kg'], 1) }} kg of verified recycling</p>
-
-                @php($all = $totals['verified_kg'] + $totals['pending_kg'])
-                <div class="mt-6">
-                    <div class="h-2 overflow-hidden rounded-full bg-white/15">
-                        <span class="block h-full rounded-full bg-white" style="width: {{ $all > 0 ? $totals['verified_kg'] / $all * 100 : 0 }}%"></span>
-                    </div>
-                    <div class="mt-2 flex justify-between text-xs text-brand-100/90">
-                        <span>{{ number_format($totals['verified_kg'], 1) }} kg verified</span>
-                        <span>{{ number_format($totals['pending_kg'], 1) }} kg awaiting verification</span>
-                    </div>
-                </div>
-                <p class="mt-5 flex items-center gap-1.5 text-xs text-brand-100/70"><x-icon name="info" class="size-3.5" /> Sample rates until the partner agreement is finalised.</p>
-            </section>
-
-            <section class="card p-5" aria-labelledby="breakdown-title">
-                <h2 id="breakdown-title" class="card-title">Verified by material</h2>
-                @if ($breakdown->isEmpty())
-                    <p class="mt-6 text-sm text-zinc-500">Your verified materials will show up here.</p>
-                @else
-                    <dl class="mt-4 space-y-3.5">
-                        @foreach ($breakdown as $row)
-                            <div>
-                                <div class="flex justify-between text-sm">
-                                    <dt class="font-medium text-zinc-700">{{ $row['label'] }}</dt>
-                                    <dd class="text-zinc-500 tabular-nums">{{ number_format($row['kg'], 1) }} kg</dd>
-                                </div>
-                                <div class="progress mt-1.5"><span style="width: {{ $row['share'] }}%"></span></div>
-                            </div>
-                        @endforeach
-                    </dl>
-                @endif
-            </section>
+        <div class="mb-8 grid gap-3 sm:grid-cols-[1.3fr_1fr_1fr]">
+            <div class="rounded-2xl bg-forest-900 p-5 text-white">
+                <p class="text-sm text-forest-200">Proposed reward</p>
+                <p class="mt-2 text-[32px] leading-none font-semibold tracking-tight tabular-nums">{{ $currency }} {{ number_format($totals['reward'], 2) }}</p>
+                <p class="mt-2 text-[13px] text-forest-200">Paid out by community management</p>
+            </div>
+            <x-stat label="Verified" :value="number_format($totals['verified_kg'], 1)" unit="kg" />
+            <x-stat label="Awaiting check" :value="number_format($totals['pending_kg'], 1)" unit="kg" />
         </div>
+
+        @if ($breakdown->isNotEmpty())
+            <section class="card mb-8 p-5">
+                <h2 class="card-title mb-4">By material</h2>
+                <div class="space-y-3">
+                    @foreach ($breakdown as $row)
+                        <div>
+                            <div class="mb-1 flex justify-between text-sm"><span class="text-neutral-700">{{ $row['label'] }}</span><span class="font-medium tabular-nums">{{ number_format($row['kg'], 1) }} kg</span></div>
+                            <div class="bar"><span style="width: {{ $row['share'] }}%"></span></div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     @endunless
 
     <div class="mb-4 flex items-center justify-between gap-3">
-        <nav class="segmented scrollbar-none max-w-full" aria-label="Filter by status">
-            <a href="{{ route('recycling.index') }}" class="segment" @if (! $status) aria-current="true" @endif>All</a>
-            @foreach (App\Enums\RecyclingStatus::cases() as $case)
-                <a href="{{ route('recycling.index', ['status' => $case->value]) }}" class="segment" @if ($status === $case) aria-current="true" @endif>
-                    {{ $case === App\Enums\RecyclingStatus::Pending ? 'Pending' : $case->label() }}
-                    @if ($case === App\Enums\RecyclingStatus::Pending)<span class="segment-count">{{ $pendingCount }}</span>@endif
+        <h2 class="section-title">{{ $isVerifier ? 'Drop-offs' : 'History' }}</h2>
+        <nav class="filters mx-0 px-0" aria-label="Filter by status">
+            <a href="{{ route('recycling.index') }}" class="filter" aria-current="{{ $status ? 'false' : 'true' }}">All</a>
+            @foreach (App\Enums\RecyclingStatus::cases() as $option)
+                <a href="{{ route('recycling.index', ['status' => $option->value]) }}" class="filter" aria-current="{{ $status === $option ? 'true' : 'false' }}">
+                    {{ $option->label() }}@if ($option === App\Enums\RecyclingStatus::Pending && $isVerifier) <span class="filter-count">{{ $pendingCount }}</span>@endif
                 </a>
             @endforeach
         </nav>
     </div>
 
-    <section class="card overflow-hidden" aria-label="Drop-offs">
+    <div class="card divide-y divide-neutral-100 overflow-hidden">
         @forelse ($records as $record)
-            <article id="record-{{ $record->id }}" class="flex flex-col gap-4 border-b border-zinc-100 p-4 last:border-b-0 sm:p-5 lg:flex-row lg:items-center">
-                <div class="flex min-w-0 flex-1 items-center gap-4">
-                    <span @class([
-                        'icon-tile size-11',
-                        'bg-amber-50 text-amber-600' => $record->status === App\Enums\RecyclingStatus::Pending,
-                        'bg-brand-50 text-brand-600' => $record->status === App\Enums\RecyclingStatus::Verified,
-                        'bg-rose-50 text-rose-600' => $record->status === App\Enums\RecyclingStatus::Rejected,
-                    ])><x-icon name="recycle" class="size-5" /></span>
+            <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:px-5">
+                <div class="flex min-w-0 flex-1 items-center gap-3.5">
+                    @if ($record->photos->isNotEmpty())
+                        <a href="{{ route('photos.recycling', $record->photos->first()) }}" target="_blank" class="size-11 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                            <img src="{{ route('photos.recycling', $record->photos->first()) }}" alt="Drop-off photo" loading="lazy" class="size-full object-cover">
+                        </a>
+                    @else
+                        <span class="icon-box size-11 bg-lime-100 text-forest-900"><x-icon name="recycle" /></span>
+                    @endif
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm font-semibold text-zinc-900">{{ $record->material_label }}</h3>
-                            <x-status-badge :status="$record->status" />
-                        </div>
-                        <p class="mt-0.5 text-xs text-zinc-500">
-                            @if ($isVerifier) {{ $record->user?->name }} · {{ $record->user?->household_label }} · @endif
-                            {{ $record->created_at->format('j M Y, g:i a') }}
-                            @if ($record->photos->isNotEmpty())
-                                · @foreach ($record->photos as $photo)<a href="{{ route('photos.recycling', $photo) }}" target="_blank" class="link">photo {{ $loop->iteration }}</a>@if (! $loop->last), @endif @endforeach
-                            @endif
+                        <p class="font-medium text-neutral-900">{{ $record->material_label }} · {{ number_format($record->effective_weight, 1) }} kg</p>
+                        <p class="truncate text-[13px] text-neutral-500">
+                            @if ($isVerifier){{ $record->user->household_label }} · @endif{{ $record->created_at->format('j M') }}
+                            @if ($record->verified_weight_kg && (float) $record->verified_weight_kg !== (float) $record->weight_kg) · logged {{ number_format($record->weight_kg, 1) }} kg @endif
+                            @if ($record->verifier_note) · “{{ $record->verifier_note }}” @endif
                         </p>
-                        @if ($record->verifier_note)
-                            <p class="mt-1.5 text-xs text-zinc-600"><span class="font-medium">Verifier:</span> {{ $record->verifier_note }}</p>
+                    </div>
+                    <div class="text-right">
+                        <x-status-badge :status="$record->status" />
+                        @if ($record->status === App\Enums\RecyclingStatus::Verified)
+                            <p class="mt-1 text-sm font-medium text-forest-900 tabular-nums">+ {{ $currency }} {{ number_format($record->money_earned, 2) }}</p>
                         @endif
                     </div>
                 </div>
 
-                <dl class="flex shrink-0 gap-6 text-sm lg:w-64 lg:justify-end">
-                    <div>
-                        <dt class="text-xs text-zinc-500">Logged</dt>
-                        <dd class="font-medium text-zinc-900 tabular-nums">{{ number_format($record->weight_kg, 2) }} kg</dd>
-                    </div>
-                    @if ($record->status === App\Enums\RecyclingStatus::Verified)
-                        <div>
-                            <dt class="text-xs text-zinc-500">Verified</dt>
-                            <dd class="font-medium text-zinc-900 tabular-nums">{{ number_format($record->verified_weight_kg, 2) }} kg</dd>
-                        </div>
-                        <div>
-                            <dt class="text-xs text-zinc-500">Reward</dt>
-                            <dd class="font-semibold text-brand-700 tabular-nums">{{ $currency }} {{ number_format($record->money_earned, 2) }}</dd>
-                        </div>
-                    @endif
-                </dl>
-
+                {{-- Verifier actions --}}
                 @can('verify', $record)
-                    <form method="POST" action="{{ route('recycling.verify', $record) }}" data-reward-estimate data-currency="{{ $currency }}"
-                        class="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 sm:flex-row sm:items-end lg:w-[25rem]">
+                    <form method="POST" action="{{ route('recycling.verify', $record) }}" class="flex items-center gap-2">
                         @csrf
                         @method('PATCH')
-                        <span hidden data-rate="{{ config('wastewise.materials.'.$record->material_type.'.rate') }}"></span>
-                        <label class="flex-1">
-                            <span class="mb-1 block text-xs font-medium text-zinc-600">Measured weight (kg)</span>
-                            <input type="number" name="verified_weight_kg" step="0.01" min="0.1" max="200" value="{{ old('verified_weight_kg', $record->weight_kg) }}" required data-weight class="input py-2">
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <span class="hidden text-xs whitespace-nowrap text-zinc-500 sm:block">≈ <strong class="text-zinc-800" data-reward-output></strong></span>
-                            <button name="decision" value="verify" class="btn btn-primary"><x-icon name="check" /> Verify</button>
-                            <button name="decision" value="reject" formnovalidate class="btn btn-danger" onclick="const n = prompt('Why is this drop-off being rejected? The resident will see this note.'); if (!n) { event.preventDefault(); return; } this.form.querySelector('[name=verifier_note]').value = n;" aria-label="Reject"><x-icon name="x" /></button>
+                        <input type="hidden" name="verifier_note">
+                        <div class="relative w-28">
+                            <input name="verified_weight_kg" type="number" step="0.1" min="0.1" max="200" inputmode="decimal" value="{{ $record->weight_kg }}" aria-label="Measured weight in kg" class="input h-10 pr-9 tabular-nums sm:h-10">
+                            <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-neutral-400">kg</span>
                         </div>
-                        <input type="hidden" name="verifier_note" value="">
+                        <button name="decision" value="verify" class="btn btn-primary btn-sm h-10 flex-1 sm:flex-none"><x-icon name="check" /> Verify</button>
+                        <button name="decision" value="reject" data-reject formnovalidate class="btn btn-danger btn-sm h-10" aria-label="Reject"><x-icon name="x" /></button>
                     </form>
-                @elsecan('delete', $record)
+                @endcan
+
+                @can('delete', $record)
                     <form method="POST" action="{{ route('recycling.destroy', $record) }}" data-confirm="Remove this drop-off?">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-ghost btn-sm text-zinc-500"><x-icon name="trash" /> Remove</button>
+                        <button class="btn btn-ghost btn-sm text-neutral-500"><x-icon name="trash" /> Remove</button>
                     </form>
                 @endcan
-            </article>
+            </div>
         @empty
-            <x-empty-state icon="recycle" :title="$status ? 'Nothing here' : ($isVerifier ? 'No drop-offs yet' : 'No drop-offs yet')"
-                :description="$isVerifier ? 'Drop-offs logged by residents will appear here for verification.' : 'Bring sorted recyclables to the collection point and log them here.'">
+            <x-empty-state icon="recycle" :title="$isVerifier ? 'Nothing here' : 'No drop-offs yet'" :description="$isVerifier ? 'New drop-offs from residents appear here.' : 'Log your first drop-off to start earning a reward.'">
                 @unless ($isVerifier)
                     <a href="{{ route('recycling.create') }}" class="btn btn-primary"><x-icon name="plus" /> Log drop-off</a>
                 @endunless
             </x-empty-state>
         @endforelse
-    </section>
+    </div>
 
-    @if ($records->hasPages())
-        <div class="mt-4">{{ $records->links() }}</div>
-    @endif
+    @error('verified_weight_kg')<p class="field-error">{{ $message }}</p>@enderror
+    @error('verifier_note')<p class="field-error">{{ $message }}</p>@enderror
 
-    @error('verified_weight_kg')<p class="field-error mt-3">{{ $message }}</p>@enderror
-    @error('verifier_note')<p class="field-error mt-3">{{ $message }}</p>@enderror
+    <div class="mt-6">{{ $records->links() }}</div>
 </x-app-layout>

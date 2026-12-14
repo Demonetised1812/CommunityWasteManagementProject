@@ -4,34 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Models\RecyclingPhoto;
 use App\Models\ReportPhoto;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Http\Response;
 
 /**
- * Serves privately stored photos only to the person who uploaded them and to staff.
+ * Serves photos only to the person who uploaded them and to staff.
+ *
+ * There are no public photo URLs: every request goes through the same
+ * policy that decides who can see the report or drop-off.
  */
 class PhotoController extends Controller
 {
-    public function report(ReportPhoto $photo): StreamedResponse
+    public function report(ReportPhoto $photo): Response
     {
         $this->authorize('view', $photo->report);
 
-        return $this->stream($photo->photo_path);
+        return $this->image($photo->mime_type, $photo->data);
     }
 
-    public function recycling(RecyclingPhoto $photo): StreamedResponse
+    public function recycling(RecyclingPhoto $photo): Response
     {
         $this->authorize('view', $photo->recyclingRecord);
 
-        return $this->stream($photo->photo_path);
+        return $this->image($photo->mime_type, $photo->data);
     }
 
-    private function stream(string $path): StreamedResponse
+    private function image(string $mimeType, ?string $base64): Response
     {
-        $disk = Storage::disk(config('wastewise.uploads.disk'));
+        abort_if($base64 === null, 404);
 
-        abort_unless($disk->exists($path), 404);
-
-        return $disk->response($path, headers: ['Cache-Control' => 'private, max-age=3600']);
+        return response(base64_decode($base64), 200, [
+            'Content-Type' => $mimeType,
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
     }
 }

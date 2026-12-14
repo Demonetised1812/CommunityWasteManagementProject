@@ -1,9 +1,10 @@
+{{-- One-line confirmation shown after a form is saved (session "status"). --}}
 @if (session('status'))
-    <div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4 lg:top-5" role="status" aria-live="polite">
-        <div data-toast class="toast-enter pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 pr-2.5 shadow-pop">
-            <span class="icon-tile size-8 bg-brand-50 text-brand-600"><x-icon name="check-circle" /></span>
-            <p class="flex-1 pt-1 text-sm font-medium text-zinc-800">{{ session('status') }}</p>
-            <button type="button" data-toast-close class="btn btn-ghost btn-sm" aria-label="Dismiss"><x-icon name="x" /></button>
-        </div>
+    <div data-flash role="status" class="fixed inset-x-3 top-3 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-forest-900 py-3 pr-2 pl-4 text-sm text-white shadow-lg sm:top-5">
+        <x-icon name="check" class="size-5 text-lime-400" />
+        <p class="flex-1">{{ session('status') }}</p>
+        <button type="button" data-flash-close class="grid size-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label="Dismiss">
+            <x-icon name="x" class="size-4" />
+        </button>
     </div>
 @endif
