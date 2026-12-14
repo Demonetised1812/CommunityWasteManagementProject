@@ -53,7 +53,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <!-- Recycle Button -->
-            <a href="{{ route('recycling.index') }}"
+            <a href="{{ route('recycling.create') }}"
                class="block w-full bg-green-700 hover:bg-green-800 text-white text-center font-semibold rounded-xl p-4 transition-colors">
 
                 + Recycle
@@ -61,7 +61,7 @@
             </a>
 
             <!-- Report Button -->
-            <a href="{{ route('report.index') }}"
+            <a href="{{ route('report.create') }}"
                class="block w-full bg-white border border-green-700 hover:bg-green-100 text-green-700 text-center font-semibold rounded-xl p-4 transition-colors">
 
                 + Report

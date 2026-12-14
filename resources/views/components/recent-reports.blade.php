@@ -49,7 +49,7 @@
     <!-- Responsive Table -->
     <div class="overflow-x-auto">
 
-        <table class="w-full min-w-480px text-sm text-left">
+        <table class="w-full min-w-[480px] text-sm text-left">
 
             <!-- Table Header -->
             <thead class="bg-green-50 text-green-900">

@@ -16,9 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained();
             $table->string('material_type');
             $table->decimal('weight_kg', 10, 2);
-            $table->decimal('money_earned', 10, 2)->default(0);
-            $table->string('status')->default('pending');
-            $table->timestamp('verified_at')->nullable();
+            $table->decimal('money_earned', 10, 2);
             $table->timestamps();
         });
     }

@@ -77,13 +77,8 @@
 
 
                 <!-- Report Form -->
-                <form id="reportForm" 
-                    class="space-y-6"
-                    action="{{ route('report.store') }}"
-                    method="POST"
-                    enctype="multipart/form-data">
+                <form id="reportForm" class="space-y-6">
 
-                    @csrf
 
                     <!-- Block Number -->
                     <div>
