@@ -1,22 +1,30 @@
 {{--
-    Camera-first photo input with previews (see "Photo picker" in resources/js/app.js).
+    Photo input with a "Take photo" button (camera) and an "Upload" button (gallery),
+    plus previews. Behaviour lives in "Photo picker" in resources/js/app.js.
+    Without JavaScript the Upload button still works as a normal file input.
     Set :consent="true" to ask residents to confirm photos contain no personal details.
 --}}
-@props(['label' => 'Add photos', 'consent' => false])
+@props(['consent' => false])
 
 @php($max = config('wastewise.uploads.max_photos'))
 
-<div data-photo-picker data-max="{{ $max }}" {{ $attributes->class('group/picker') }}>
-    <div class="grid grid-cols-3 gap-2">
-        {{-- Full-width button until a photo is added, then a square tile next to the previews --}}
-        <label class="col-span-3 flex h-32 cursor-pointer group-has-[[data-photo-preview]>*]/picker:col-span-1 group-has-[[data-photo-preview]>*]/picker:aspect-square group-has-[[data-photo-preview]>*]/picker:h-auto flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 text-center text-sm font-medium text-neutral-700 transition-colors hover:border-forest-900 hover:bg-lime-50">
-            <x-icon name="camera" class="size-6 text-forest-900" />
-            {{ $label }}
+<div data-photo-picker data-max="{{ $max }}" {{ $attributes }}>
+    <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-photo-camera class="btn btn-primary h-14 rounded-2xl">
+            <x-icon name="camera" class="size-5!" /> Take photo
+        </button>
+        <label class="btn btn-outline h-14 cursor-pointer rounded-2xl">
+            <x-icon name="image" class="size-5!" /> Upload
+            {{-- The only named input: it holds every photo that will be submitted. --}}
             <input type="file" name="photos[]" accept="image/*" multiple class="sr-only">
         </label>
-        <div data-photo-preview class="contents"></div>
+        {{-- Opens the phone's camera directly. --}}
+        <input type="file" accept="image/*" capture="environment" data-photo-capture class="hidden" aria-hidden="true" tabindex="-1">
     </div>
-    <p class="hint">Up to {{ $max }} photos. They're only visible to you and community staff.</p>
+
+    <div data-photo-preview class="mt-3 grid grid-cols-3 gap-2 empty:hidden"></div>
+
+    <p class="hint">Up to {{ $max }} photos. Only you and community staff can see them.</p>
     @error('photos')<p class="field-error">{{ $message }}</p>@enderror
     @error('photos.*')<p class="field-error">{{ $message }}</p>@enderror
 

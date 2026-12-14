@@ -10,7 +10,7 @@
 
         <section>
             <h2 class="label">1. Take a photo</h2>
-            <x-photo-picker label="Take or add photo" consent />
+            <x-photo-picker consent />
         </section>
 
         <section>
@@ -47,7 +47,7 @@
         </x-field>
 
         {{-- Sticky on phones so the button is always within thumb reach --}}
-        <div class="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+        <div class="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-surface p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
             <button type="submit" class="btn btn-primary btn-block lg:w-auto lg:px-8">Send report <x-icon name="arrow-right" /></button>
         </div>
     </form>

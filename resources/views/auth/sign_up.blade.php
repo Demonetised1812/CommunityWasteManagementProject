@@ -7,7 +7,7 @@
         <form method="POST" action="{{ route('register.store') }}" class="mt-8 space-y-5">
             @csrf
 
-            <x-field name="name" label="Your name" hint="Shown to cleaners and verifiers only. Never shown publicly.">
+            <x-field name="name" label="Your name" hint="Shown to the cleaning crew and management only. Never shown publicly.">
                 <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required class="input" @error('name') aria-invalid="true" @enderror>
             </x-field>
 

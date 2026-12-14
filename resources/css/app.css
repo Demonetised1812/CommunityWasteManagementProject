@@ -7,12 +7,19 @@
 | primary actions, and a fresh lime for highlights. Surfaces are white with
 | thin borders. Keep it flat: no gradients, glows or animated decorations.
 |
+| Dark mode: <html class="dark"> (set by the theme switcher in app.js) swaps
+| the values of the colour variables below, so views use the same classes in
+| both themes. Use the semantic colours (surface, brand, primary) for
+| anything that should change with the theme.
+|
 */
 
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
     --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -40,7 +47,13 @@
     --color-lime-600: #789c33;
     --color-lime-700: #5a7627;
 
-    --color-canvas: #f7f7f5;
+    /* Semantic colours (swapped in dark mode, see the end of this file) */
+    --color-canvas: #f7f7f5; /* page background */
+    --color-surface: #ffffff; /* cards, inputs, bars */
+    --color-brand: #13341f; /* accent text, links, focus rings */
+    --color-primary: #13341f; /* primary button background */
+    --color-primary-hover: #1a3b28;
+    --color-on-primary: #ffffff; /* text on primary */
 }
 
 @layer base {
@@ -53,7 +66,7 @@
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-forest-900;
+        @apply outline-2 outline-offset-2 outline-brand;
     }
 
     summary {
@@ -75,19 +88,19 @@
         @apply size-4 shrink-0;
     }
     .btn-primary {
-        @apply bg-forest-900 text-white hover:bg-forest-800;
+        @apply bg-primary text-on-primary hover:bg-primary-hover;
     }
     .btn-lime {
-        @apply bg-lime-400 text-forest-950 hover:bg-lime-300;
+        @apply bg-lime-400 text-forest-950 hover:brightness-95;
     }
     .btn-outline {
-        @apply border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50;
+        @apply border border-neutral-200 bg-surface text-neutral-900 hover:bg-neutral-50;
     }
     .btn-ghost {
         @apply text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900;
     }
     .btn-danger {
-        @apply border border-neutral-200 bg-white text-red-700 hover:border-red-200 hover:bg-red-50;
+        @apply border border-neutral-200 bg-surface text-red-700 hover:border-red-200 hover:bg-red-50;
     }
     .btn-sm {
         @apply h-9 px-3.5 text-[13px] sm:h-8;
@@ -102,7 +115,7 @@
     /* Surfaces ------------------------------------------------------------ */
 
     .card {
-        @apply rounded-2xl border border-neutral-200 bg-white;
+        @apply rounded-2xl border border-neutral-200 bg-surface;
     }
     .card-header {
         @apply flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4;
@@ -126,7 +139,7 @@
         @apply mt-1.5 text-[13px] font-medium text-red-600;
     }
     .input {
-        @apply block h-12 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-[15px] text-neutral-900 transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-forest-900 focus:outline-none sm:h-11;
+        @apply block h-12 w-full rounded-xl border border-neutral-200 bg-surface px-3.5 text-[15px] text-neutral-900 transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand focus:outline-none sm:h-11;
     }
     textarea.input {
         @apply h-auto py-3;
@@ -143,12 +156,12 @@
         background-size: 1.1rem;
     }
     .checkbox {
-        @apply size-5 shrink-0 accent-forest-900;
+        @apply size-5 shrink-0 accent-brand;
     }
 
     /* Selectable tiles: a radio input inside a label. */
     .choice {
-        @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-300 has-checked:border-forest-900 has-checked:bg-lime-100 has-checked:text-forest-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest-900;
+        @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 bg-surface px-3.5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-300 has-checked:border-brand has-checked:bg-lime-100 has-checked:text-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand;
     }
     .choice input {
         @apply sr-only;
@@ -157,7 +170,7 @@
         @apply size-5 shrink-0 text-neutral-500;
     }
     .choice:has(:checked) svg {
-        @apply text-forest-900;
+        @apply text-brand;
     }
 
     /* Status badges ------------------------------------------------------- */
@@ -172,7 +185,7 @@
         @apply bg-sky-100 text-sky-900;
     }
     .badge-done {
-        @apply bg-lime-200 text-forest-900;
+        @apply bg-lime-200 text-brand;
     }
     .badge-rejected {
         @apply bg-red-100 text-red-800;
@@ -190,7 +203,7 @@
         @apply size-[18px];
     }
     .nav-link[aria-current='page'] {
-        @apply bg-lime-100 text-forest-900;
+        @apply bg-lime-100 text-brand;
     }
     .nav-heading {
         @apply px-3 pt-6 pb-2 text-xs font-medium text-neutral-400;
@@ -203,7 +216,7 @@
         @apply size-6;
     }
     .tab[aria-current='page'] {
-        @apply text-forest-900;
+        @apply text-brand;
     }
 
     /* Filter tabs (All / Pending / ...) */
@@ -212,16 +225,16 @@
         scrollbar-width: none;
     }
     .filter {
-        @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 text-[13px] font-medium text-neutral-700 hover:border-neutral-300;
+        @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-surface px-3.5 text-[13px] font-medium text-neutral-700 hover:border-neutral-300;
     }
     .filter[aria-current='true'] {
-        @apply border-forest-900 bg-forest-900 text-white;
+        @apply border-primary bg-primary text-on-primary;
     }
     .filter-count {
         @apply text-neutral-400 tabular-nums;
     }
     .filter[aria-current='true'] .filter-count {
-        @apply text-lime-300;
+        @apply opacity-70;
     }
 
     /* Data ---------------------------------------------------------------- */
@@ -242,11 +255,11 @@
         @apply h-2 overflow-hidden rounded-full bg-neutral-100;
     }
     .bar > span {
-        @apply block h-full rounded-full bg-forest-900;
+        @apply block h-full rounded-full bg-brand;
     }
 
     .link {
-        @apply font-medium text-forest-900 underline decoration-forest-900/30 underline-offset-4 hover:decoration-forest-900;
+        @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand;
     }
     .icon-box {
         @apply grid size-10 shrink-0 place-items-center rounded-xl;
@@ -263,4 +276,58 @@
 /* Hide the browser's own "clear search" button; it clashes with the design. */
 input[type='search']::-webkit-search-cancel-button {
     appearance: none;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Dark theme
+|--------------------------------------------------------------------------
+|
+| Same classes, different values. The neutral scale is flipped (900 = light
+| text, 50 = darkest fill), light tints become deep tints, and the primary
+| colour becomes the logo lime with dark text, like the logo itself.
+|
+*/
+
+html.dark {
+    color-scheme: dark;
+
+    --color-canvas: #0c0e0d;
+    --color-surface: #151816;
+    --color-brand: #b9dd6f;
+    --color-primary: #b9dd6f;
+    --color-primary-hover: #cce78a;
+    --color-on-primary: #0a1f12;
+
+    --color-neutral-50: #1b1f1c;
+    --color-neutral-100: #222724;
+    --color-neutral-200: #2c322e;
+    --color-neutral-300: #3d4540;
+    --color-neutral-400: #6a736d;
+    --color-neutral-500: #8f9892;
+    --color-neutral-600: #b1b8b3;
+    --color-neutral-700: #ccd2ce;
+    --color-neutral-800: #e1e5e2;
+    --color-neutral-900: #f1f3f1;
+    --color-neutral-950: #f8faf8;
+
+    --color-lime-50: #151d10;
+    --color-lime-100: #1b2914;
+    --color-lime-200: #24361a;
+    --color-lime-300: #304821;
+
+    --color-amber-50: #261d0c;
+    --color-amber-100: #3a2c10;
+    --color-amber-800: #f5cf7a;
+    --color-amber-900: #fbdc93;
+    --color-amber-950: #fde8b4;
+    --color-sky-100: #10283a;
+    --color-sky-800: #a8d8fb;
+    --color-sky-900: #c3e4fd;
+    --color-red-50: #2a1414;
+    --color-red-100: #3a1818;
+    --color-red-200: #5a2424;
+    --color-red-600: #f68b8b;
+    --color-red-700: #f79c9c;
+    --color-red-800: #f8b0b0;
 }

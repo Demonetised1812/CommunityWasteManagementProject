@@ -1,5 +1,6 @@
 {{--
     Page title with optional description, back link and action buttons.
+    Actions sit top-right on larger screens and full width under the title on phones.
     Usage: <x-page-header title="Reports" description="..." :back="route('...')"><x-slot:actions>...</x-slot:actions></x-page-header>
 --}}
 @props(['title', 'description' => null, 'back' => null])
@@ -17,6 +18,6 @@
         @endif
     </div>
     @isset($actions)
-        <div class="flex flex-wrap gap-2">{{ $actions }}</div>
+        <div class="flex gap-2 *:flex-1 sm:*:flex-none">{{ $actions }}</div>
     @endisset
 </header>

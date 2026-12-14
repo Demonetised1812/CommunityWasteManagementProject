@@ -2,7 +2,7 @@
 
 <p align="center"><strong>See rubbish? Snap it. We'll clear it.</strong></p>
 
-<p align="center">A community waste-management app for Desa Mentari: residents, cleaners and recycling verifiers work from one shared record.</p>
+<p align="center">A community waste-management app for Desa Mentari: residents, cleaners and community management work from one shared record.</p>
 
 <p align="center">
   <a href="#why-this-exists">The problem</a> ·
@@ -21,9 +21,9 @@
 
 A resident sees an overflowing bin or a pile of dumped renovation debris. Today they post it in a WhatsApp group, someone forwards it to the cleaning contractor, and nobody can say for sure whether it was handled. The household next door brings sorted recyclables to the collection point every week, and there's no record of it either.
 
-Mentari Waste gives both problems one place. A **waste report** goes from _Pending_ to _In progress_ to _Resolved_, and every step stays visible to the resident who filed it. A **recycling drop-off** is logged in kilograms, a verifier confirms the weight at the collection point, and the household's **proposed reward** is calculated from the verified weight. A public **impact board** adds it all up without showing a single name.
+Mentari Waste gives both problems one place. A **waste report** goes from _Pending_ to _In progress_ to _Resolved_, and every step stays visible to the resident who filed it. A **recycling drop-off** is logged in kilograms, management confirms the weight at the collection point, and the household's **proposed reward** is calculated from the verified weight. A public **impact board** adds it all up without showing a single name.
 
-> **Demo environment.** All households, reports and drop-offs are labelled demo data. Reward rates are **sample rates** until the arrangement with the recycling partner is agreed, and the accepted-materials list is a **sample list** until the partner confirms it. Each of these is labelled in the interface.
+> **Demo environment.** The demo starts empty apart from three demo accounts and the recycling guide list, so every report and drop-off is created live. Reward rates are **sample rates** until the arrangement with the recycling partner is agreed, and the accepted-materials list is a **sample list** until the partner confirms it. Each of these is labelled in the interface.
 
 | The resident's home                                    | Reporting a problem (phone)                               | The impact board                               |
 | ------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------- |
@@ -50,11 +50,11 @@ Our Desa Mentari project plan tracks two outcomes: **recycling weight** and **ho
 
 The cleaner's dashboard puts the **oldest open reports first**. They open a report, see the photos and the household's block and house number, then move it to _In progress_ or _Resolved_ with a note for the resident. The resident's page updates the next time it's opened.
 
-### A verifier confirms recycling
+### Management confirms recycling
 
-Residents log each drop-off with the material and their estimated weight. At the collection point the verifier weighs it, enters the **measured weight** (which can differ from the resident's estimate) and verifies it. The reward is calculated as `verified kg × sample rate for that material`. A drop-off can also be rejected, for example when it is contaminated with food waste. A rejection needs a note, which the resident sees. Verifiers can't verify their own drop-offs.
+Residents log each drop-off with the material and their estimated weight. At the collection point management weighs it, enters the **measured weight** (which can differ from the resident's estimate) and verifies it. The reward is calculated as `verified kg × sample rate for that material`. A drop-off can also be rejected, for example when it is contaminated with food waste. A rejection needs a note, which the resident sees. Nobody can verify their own drop-off.
 
-| Resident follows progress                                     | Cleaner updates status (phone)                                       | Verifier confirms weights                                 |
+| Resident follows progress                                     | Cleaner updates status (phone)                                       | Management confirms weights                               |
 | ------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
 | ![Report detail and timeline](docs/screenshots/report-detail.png) | ![Cleaner updating a report on a phone](docs/screenshots/m-cleaner-update.png) | ![Verification queue](docs/screenshots/verification.png) |
 
@@ -105,12 +105,11 @@ A date range can be applied, and the period is always shown. The board shows tot
 
 ## Roles
 
-| Role                   | Demo account          | Can do                                                                                     |
-| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
-| **Resident**           | `resident@demo.test`  | File and withdraw their own reports, log drop-offs, see their own history and reward.     |
-| **Cleaner**            | `cleaner@demo.test`   | See every report, update status with notes, view report photos.                            |
-| **Recycling verifier** | `verifier@demo.test`  | See every drop-off, verify or reject with a measured weight.                               |
-| **Management**         | `admin@demo.test`     | Everything above, plus edit the accepted-materials list.                                   |
+| Role           | Demo account            | Demo name      | Can do                                                                                                   |
+| -------------- | ----------------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
+| **Resident**   | `resident@demo.test`    | Douglas Sibert | File and withdraw their own reports, log drop-offs, see their own history and reward.                   |
+| **Cleaner**    | `cleaner@demo.test`     | Aman Basheer   | See every report, update status with notes, view report photos.                                          |
+| **Management** | `management@demo.test`  | Chu Zheng Yao  | Everything a cleaner can do, plus verify or reject drop-offs, edit the guide list and reset the demo.    |
 
 The password for every demo account is `password`. While `WASTEWISE_DEMO_MODE=true`, the sign-in screen lists **one-tap buttons** for each role, so the demo works on a phone without typing. Turn demo mode off and they disappear. New registrations are always residents; staff roles can't be self-assigned.
 
@@ -139,15 +138,22 @@ For live reload while editing, run `composer run dev` instead of `npm run build`
 
 > **Already ran an older version?** Run `php artisan migrate` and then `php artisan demo:reset`. The migrations work on older local databases too.
 
-### Restoring the demo data
+### Resetting the demo
 
-The demo should start the same way every time:
+The demo starts empty: three demo accounts, the recycling guide list, and nothing else. To clear everything you entered and start again, either:
 
-```bash
-php artisan demo:reset
-```
+- sign in as **Management** and press **Reset demo** at the bottom of the home screen (only shown while demo mode is on), or
+- run `php artisan demo:reset` (add `--force` when `APP_ENV=production`).
 
-This wipes reports, drop-offs, photos, the guide list and accounts, then reloads the labelled starting dataset. It refuses to run when `APP_ENV=production` unless you pass `--force`.
+Both delete every report, drop-off, photo and account (including ones registered during the demo), restore the three demo accounts and the guide list, and sign everyone out.
+
+### Light and dark mode
+
+The app follows the device's light or dark setting by default. The switch in the top bar (on desktop, the sidebar) picks **System**, **Light** or **Dark**, and the choice is remembered on that device.
+
+### Taking photos
+
+**Take photo** opens the phone's camera straight away (on a laptop, the webcam). **Upload** picks existing photos. Photos are resized to at most 1600 px before upload, so reports send quickly on mobile data.
 
 ### Configuration
 
@@ -204,17 +210,17 @@ The same image runs on any container host (Fly.io, Railway, Render, Cloud Run) w
 
 ## The two-minute demo
 
-Run `php artisan demo:reset` first. Use a phone, or a desktop browser at phone width. Open the impact board in a second tab: **http://127.0.0.1:8000/impact**.
+Start from a clean slate: press **Reset demo** as Management (or run `php artisan demo:reset`). Use a phone, or a desktop browser at phone width. Open the impact board in a second tab: **/impact**.
 
 | Time     | Who          | Do this                                                                                                                                               | Point out                                                  |
 | -------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 0:00     | —            | Show the impact board. Note **2 / 5 reports resolved** and **27.0 kg verified**.                                                                     | Public, anonymous, labelled demo data.                     |
-| 0:15     | Resident     | Sign in with **Resident**. Tap **Report** → add a photo, _Illegal dumping_, Block 3, _"Beside the surau car park"_, a short description, tick the privacy box, **Send report**. | Reference number, private photo, status timeline. |
-| 0:45     | Cleaner      | Sign out, tap **Cleaner**. The new report is in the queue. Open it → **In progress** with _"Crew on the way"_, then **Resolved** with _"Cleared"_.    | Oldest-first queue, notes go to the resident.              |
-| 1:05     | Resident     | Sign back in as **Resident** and open the report.                                                                                                      | Timeline shows both updates and who made them.             |
-| 1:15     | Verifier     | Sign in as **Verifier** → **Verify**. On Aisyah's **Glass 1.8 kg**, enter **1.5** and **Verify**.                                                    | Measured weight wins, reward calculated instantly.         |
-| 1:35     | Resident     | Optional: **Guide** tab → _"empty drink can"_ (clear match), then _"bottle"_ (ambiguous).                                                             | Answers come from the saved list; fallback if AI is down.  |
-| 1:50     | —            | Refresh the impact board: **3 / 6 resolved**, **28.5 kg verified**.                                                                                  | Totals update from real records.                           |
+| 0:00     | —            | Show the impact board. Everything is at zero.                                                                                                         | Public and anonymous.                                      |
+| 0:10     | Resident     | Tap **Resident** (Douglas Sibert). Tap **Report** → **Take photo**, _Illegal dumping_, Block 3, _"Beside the surau car park"_, tick the privacy box, **Send report**. | Camera opens straight away, reference number, timeline. |
+| 0:40     | Resident     | **Recycle** → **Log drop-off**: Plastic, 2.0 kg.                                                                                                      | Estimated reward shown before sending.                     |
+| 0:55     | Cleaner      | Sign out, tap **Cleaner** (Aman Basheer). Open the new report → **In progress** with _"Crew on the way"_, then **Resolved** with _"Cleared"_.       | Oldest-first queue, notes go to the resident.              |
+| 1:20     | Management   | Sign out, tap **Management** (Chu Zheng Yao) → **Verify drop-offs**. Enter the measured **1.8** kg and **Verify**.                                   | Measured weight wins, reward calculated instantly.         |
+| 1:40     | Resident     | Optional: **Guide** tab → _"crushed soda thing"_.                                                                                                     | Matched with AI against the saved list.                    |
+| 1:50     | —            | Refresh the impact board: **1 / 1 resolved**, **1.8 kg verified**.                                                                                   | Totals update from real records.                           |
 
 To show the AI fallback, set `WASTEWISE_AI_API_KEY` to an invalid value, ask the guide again, and point out the _"AI service is unavailable"_ notice next to a working answer.
 
@@ -226,7 +232,7 @@ flowchart LR
     R -->|log drop-off| YC[RecyclingController]
     R -->|"Can I recycle this?"| GC[RecyclingGuideController]
     C[Cleaner] -->|update status| RC
-    V[Verifier] -->|verify weight| YC
+    V[Management] -->|verify weight| YC
     GC --> M[RecyclingGuideMatcher]
     M -->|description only| AI[(Gemini API)]
     M -.->|unavailable| KW[Keyword fallback]
@@ -254,7 +260,7 @@ erDiagram
         string name
         int block_number
         string house_number
-        string role "resident | cleaner | verifier | admin"
+        string role "resident | cleaner | admin (management)"
     }
     reports {
         string category
@@ -292,9 +298,10 @@ erDiagram
 | `/report`, `/report/create`, `/report/{id}` | Signed in | List, file and follow waste reports             |
 | `PATCH /report/{id}/status`          | Cleaner, Management | Update status with a note                  |
 | `/recycling`, `/recycling/create`    | Signed in      | History and reward, or the verification queue   |
-| `PATCH /recycling/{id}/verify`       | Verifier, Management | Verify or reject a drop-off               |
+| `PATCH /recycling/{id}/verify`       | Management     | Verify or reject a drop-off                     |
 | `/recycling/guide`                   | Signed in      | "Can I recycle this?"                           |
 | `/admin/guide-items`                 | Management     | Edit the accepted-materials list                |
+| `POST /admin/demo/reset`             | Management     | Clear all demo entries (demo mode only)         |
 
 ### Project structure
 
@@ -307,12 +314,12 @@ app/
 ├── Models/                              User, Report, ReportStatusUpdate, RecyclingRecord, GuideItem, photos
 ├── Policies/                            Who can see and change what
 ├── Services/                            RecyclingGuideMatcher, ImpactSummary
-├── Support/DemoDataset.php              Labelled demo accounts and starting records
+├── Support/DemoDataset.php              Demo accounts and the clean starting point
 └── Support/PhotoUpload.php              Turns an uploaded photo into database attributes
 config/wastewise.php                     Materials, sample rates, categories, AI settings
 resources/views/                         Blade pages and components (components/ holds the design system)
 resources/css/app.css                    Tailwind theme and component classes
-tests/Feature/                           41 feature tests
+tests/Feature/                           46 feature tests
 Dockerfile, Caddyfile, vercel.json       Container deployment for Vercel
 ```
 
@@ -334,14 +341,14 @@ Registration can't create staff accounts, sign-in is rate-limited, and every sta
 php artisan test
 ```
 
-**41 feature tests** cover the workflows in the project plan, including:
+**46 feature tests** cover the workflows in the project plan, including:
 
 - Opening the app: the landing page links to both workflows, signed-in users go to their dashboard, every role's dashboard renders.
 - **Updating a ticket:** a cleaner moves a report to resolved, and the resident sees the latest status, note and handler. Residents can't change a status or see another household's reports or photos.
 - **Calculating a reward from a verified weight:** 2.0 kg of metal verified at RM 1.50/kg gives RM 3.00, even when the resident logged 2.4 kg. Rejections need a note and earn nothing; records can't be verified twice.
 - **Impact totals:** a household with two drop-offs is counted once, an unverified weight is excluded, and resolving a report changes the totals. The public page doesn't leak names.
 - **The guide:** clear match, ambiguous description, item missing from the list, a successful AI match that sends only the description, and fallback when the AI service returns an error.
-- **Demo reset:** the command restores the labelled accounts and refuses to run in production.
+- **Demo reset:** the command and the Management button clear everything and restore the three demo accounts; only Management can reset, and only in demo mode.
 
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint): `vendor/bin/pint`.
 

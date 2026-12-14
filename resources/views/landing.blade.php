@@ -4,9 +4,9 @@
     <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-24">
         <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1 text-sm text-neutral-600">
-                <x-icon name="pin" class="size-4 text-forest-700" /> {{ config('wastewise.community') }}
+                <x-icon name="pin" class="size-4 text-brand" /> {{ config('wastewise.community') }}
             </p>
-            <h1 class="mt-6 text-[42px] leading-[1.08] font-semibold tracking-tight text-forest-950 sm:text-[56px]">
+            <h1 class="mt-6 text-[42px] leading-[1.08] font-semibold tracking-tight text-neutral-900 sm:text-[56px]">
                 See rubbish?<br>
                 <span class="rounded-xl bg-lime-400 px-2 box-decoration-clone">Snap it.</span> We'll clear it.
             </h1>
@@ -22,7 +22,7 @@
         {{-- A small, real-looking preview of a report being resolved --}}
         <div class="relative mx-auto w-full max-w-sm pb-10" aria-hidden="true">
             <div class="rounded-[28px] bg-forest-900 p-3">
-                <div class="rounded-[20px] bg-white p-5">
+                <div class="rounded-[20px] bg-surface p-5">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-neutral-500">WR-0042</span>
                         <span class="badge badge-done">Resolved</span>
@@ -49,9 +49,9 @@
                     </ol>
                 </div>
             </div>
-            <div class="absolute bottom-0 -left-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3 sm:-left-10">
+            <div class="absolute bottom-0 -left-3 rounded-2xl border border-neutral-200 bg-surface px-4 py-3 sm:-left-10">
                 <p class="text-xs text-neutral-500">Recycling reward</p>
-                <p class="text-lg font-semibold text-forest-900">+ {{ config('wastewise.currency') }} 1.80</p>
+                <p class="text-lg font-semibold text-brand">+ {{ config('wastewise.currency') }} 1.80</p>
             </div>
         </div>
     </section>
@@ -67,7 +67,7 @@
             ] as [$label, $value])
                 <div class="py-8 lg:px-6 lg:first:pl-0">
                     <dt class="text-sm text-neutral-500">{{ $label }}</dt>
-                    <dd class="mt-1 text-2xl font-semibold tracking-tight text-forest-950 tabular-nums sm:text-3xl">{{ $value }}</dd>
+                    <dd class="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums sm:text-3xl">{{ $value }}</dd>
                 </div>
             @endforeach
         </dl>
@@ -75,15 +75,15 @@
 
     {{-- How it works --}}
     <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-        <h2 class="max-w-xl text-3xl font-semibold tracking-tight text-forest-950 sm:text-4xl">Three things, done properly.</h2>
+        <h2 class="max-w-xl text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">Three things, done properly.</h2>
         <div class="mt-10 grid gap-4 md:grid-cols-3">
             @foreach ([
                 ['camera', 'Report in a minute', 'Take a photo, pick what it is and which block. Your report goes straight to the cleaning crew, and you can watch its progress.'],
-                ['scale', 'Recycle and get rewarded', 'Log your drop-off. A verifier weighs it at the collection point, and your reward is worked out from the verified weight.'],
+                ['scale', 'Recycle and get rewarded', 'Log your drop-off. Management weighs it at the collection point, and your reward is worked out from the verified weight.'],
                 ['search', 'Not sure? Ask the guide', 'Type what you are holding, like "pizza box" or "old phone", and the guide tells you which bin it goes in and how to prepare it.'],
             ] as [$icon, $title, $body])
                 <div class="card p-6">
-                    <span class="icon-box bg-lime-200 text-forest-900"><x-icon :name="$icon" /></span>
+                    <span class="icon-box bg-lime-200 text-brand"><x-icon :name="$icon" /></span>
                     <h3 class="mt-5 text-lg font-semibold text-neutral-900">{{ $title }}</h3>
                     <p class="mt-2 text-neutral-600">{{ $body }}</p>
                 </div>
@@ -100,7 +100,7 @@
             </div>
             <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <a href="{{ route('register') }}" class="btn btn-lime btn-block sm:w-auto sm:px-7">Get started</a>
-                <a href="{{ route('impact') }}" class="btn btn-block border border-white/20 text-white hover:bg-white/10 sm:w-auto sm:px-7">See community impact</a>
+                <a href="{{ route('impact') }}" class="btn btn-block border border-white/20 text-white hover:bg-surface/10 sm:w-auto sm:px-7">See community impact</a>
             </div>
         </div>
     </section>

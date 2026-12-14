@@ -50,7 +50,7 @@
                                 'mt-0.5 grid size-7 shrink-0 place-items-center rounded-full',
                                 'bg-amber-100 text-amber-800' => $update->status === App\Enums\ReportStatus::Pending,
                                 'bg-sky-100 text-sky-800' => $update->status === App\Enums\ReportStatus::InProgress,
-                                'bg-lime-200 text-forest-900' => $update->status === App\Enums\ReportStatus::Resolved,
+                                'bg-lime-200 text-brand' => $update->status === App\Enums\ReportStatus::Resolved,
                             ])>
                                 <x-icon :name="match ($update->status) { App\Enums\ReportStatus::Resolved => 'check', App\Enums\ReportStatus::InProgress => 'truck', default => 'report' }" class="size-3.5" />
                             </span>

@@ -27,13 +27,13 @@ class RecyclingTest extends TestCase
         $this->assertEquals(0, $record->money_earned);
     }
 
-    public function test_a_verifier_confirms_a_weight_and_the_reward_is_calculated_from_the_verified_weight(): void
+    public function test_management_confirms_a_weight_and_the_reward_is_calculated_from_the_verified_weight(): void
     {
         config(['wastewise.materials.metal.rate' => 1.50]);
-        $verifier = User::factory()->verifier()->create();
+        $management = User::factory()->admin()->create();
         $record = RecyclingRecord::factory()->create(['material_type' => 'metal', 'weight_kg' => 2.40]);
 
-        $this->actingAs($verifier)
+        $this->actingAs($management)
             ->patch(route('recycling.verify', $record), ['decision' => 'verify', 'verified_weight_kg' => 2.00])
             ->assertSessionHasNoErrors();
 
@@ -41,7 +41,7 @@ class RecyclingTest extends TestCase
         $this->assertSame(RecyclingStatus::Verified, $record->status);
         $this->assertEquals(2.00, $record->verified_weight_kg);
         $this->assertEquals(3.00, $record->money_earned);
-        $this->assertTrue($record->verifier->is($verifier));
+        $this->assertTrue($record->verifier->is($management));
         $this->assertNotNull($record->verified_at);
     }
 
@@ -60,14 +60,14 @@ class RecyclingTest extends TestCase
 
     public function test_a_rejection_needs_a_note_and_earns_nothing(): void
     {
-        $verifier = User::factory()->verifier()->create();
+        $management = User::factory()->admin()->create();
         $record = RecyclingRecord::factory()->create();
 
-        $this->actingAs($verifier)
+        $this->actingAs($management)
             ->patch(route('recycling.verify', $record), ['decision' => 'reject'])
             ->assertSessionHasErrors('verifier_note');
 
-        $this->actingAs($verifier)
+        $this->actingAs($management)
             ->patch(route('recycling.verify', $record), ['decision' => 'reject', 'verifier_note' => 'Mixed with food waste.'])
             ->assertSessionHasNoErrors();
 
@@ -90,10 +90,10 @@ class RecyclingTest extends TestCase
 
     public function test_a_record_cannot_be_verified_twice(): void
     {
-        $verifier = User::factory()->verifier()->create();
+        $management = User::factory()->admin()->create();
         $record = RecyclingRecord::factory()->verified()->create();
 
-        $this->actingAs($verifier)
+        $this->actingAs($management)
             ->patch(route('recycling.verify', $record), ['decision' => 'verify', 'verified_weight_kg' => 50])
             ->assertForbidden();
     }
@@ -105,6 +105,6 @@ class RecyclingTest extends TestCase
         RecyclingRecord::factory()->for($neighbour)->create();
 
         $this->actingAs($resident)->get(route('recycling.index'))->assertOk()->assertDontSee($neighbour->household_label);
-        $this->actingAs(User::factory()->verifier()->create())->get(route('recycling.index'))->assertOk()->assertSee($neighbour->household_label);
+        $this->actingAs(User::factory()->admin()->create())->get(route('recycling.index'))->assertOk()->assertSee($neighbour->household_label);
     }
 }

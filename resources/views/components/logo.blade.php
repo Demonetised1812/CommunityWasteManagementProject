@@ -14,6 +14,6 @@
         <path fill="#13341F" d="M21.5 31a10.5 10.5 0 0 1 21 0zM39.6 38.4l10.6-4.6-.4 11.8z" />
     </svg>
     @if ($wordmark)
-        <span class="text-[17px] font-bold tracking-tight text-forest-900">{{ config('app.name') }}</span>
+        <span class="text-[17px] font-bold tracking-tight whitespace-nowrap text-brand">{{ config('app.name') }}</span>
     @endif
 </a>

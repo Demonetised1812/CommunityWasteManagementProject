@@ -4,7 +4,7 @@
 <head>
     <x-head title="Not allowed" />
 </head>
-<body class="grid min-h-dvh place-items-center bg-white p-6">
+<body class="grid min-h-dvh place-items-center bg-surface p-6">
     <div class="max-w-sm text-center">
         <x-logo :wordmark="false" size="size-12" class="mx-auto" />
         <p class="mt-8 text-sm font-medium text-neutral-400">Error 403</p>

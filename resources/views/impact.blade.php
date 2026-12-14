@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-                <h1 class="text-3xl font-semibold tracking-tight text-forest-950 sm:text-4xl">Community impact</h1>
+                <h1 class="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">Community impact</h1>
                 @if (config('wastewise.demo_mode'))
                     <p class="mt-3 inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">Demo / pilot data</p>
                 @endif

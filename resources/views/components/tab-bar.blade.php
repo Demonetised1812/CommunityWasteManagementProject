@@ -1,6 +1,6 @@
 {{--
     Phone navigation. The raised middle button is the main job for each role:
-    residents report rubbish, cleaners open the report queue, verifiers weigh drop-offs.
+    residents report rubbish, cleaners open the report queue, management verifies drop-offs.
 --}}
 @props(['user'])
 
@@ -12,7 +12,7 @@
     };
 @endphp
 
-<nav class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white lg:hidden" aria-label="Main">
+<nav class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-surface lg:hidden" aria-label="Main">
     <div class="mx-auto flex h-16 max-w-md items-stretch px-1">
         <a href="{{ route('dashboard') }}" class="tab" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
             <x-icon name="home" /> Home

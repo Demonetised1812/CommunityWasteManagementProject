@@ -29,7 +29,7 @@ class HomePageTest extends TestCase
 
     public function test_dashboard_renders_for_every_role(): void
     {
-        foreach ([User::factory()->create(), User::factory()->cleaner()->create(), User::factory()->verifier()->create(), User::factory()->admin()->create()] as $user) {
+        foreach ([User::factory()->create(), User::factory()->cleaner()->create(), User::factory()->admin()->create()] as $user) {
             $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee(str($user->name)->before(' ')->toString());
         }
     }

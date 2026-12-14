@@ -1,6 +1,6 @@
 {{--
     Home screen. Residents get one big "Report rubbish" action and their own
-    progress. Cleaners, verifiers and management get their work queues first.
+    progress. Cleaners and management get their work queues first.
 --}}
 @php
     $isResident = ! $user->role->isStaff();
@@ -27,7 +27,7 @@
 
         <div class="mt-3 grid grid-cols-2 gap-3">
             <a href="{{ route('recycling.create') }}" class="card flex flex-col gap-3 p-4 transition-colors hover:border-neutral-300">
-                <span class="icon-box bg-lime-200 text-forest-900"><x-icon name="recycle" /></span>
+                <span class="icon-box bg-lime-200 text-brand"><x-icon name="recycle" /></span>
                 <span><span class="block font-medium text-neutral-900">Log recycling</span><span class="block text-[13px] text-neutral-500">Earn a reward</span></span>
             </a>
             <a href="{{ route('recycling.guide') }}" class="card flex flex-col gap-3 p-4 transition-colors hover:border-neutral-300">
@@ -47,7 +47,7 @@
         <section class="mt-8">
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="section-title">Your reports</h2>
-                @if ($myReports->isNotEmpty())<a href="{{ route('report.index') }}" class="text-sm font-medium text-forest-800">See all</a>@endif
+                @if ($myReports->isNotEmpty())<a href="{{ route('report.index') }}" class="text-sm font-medium text-brand">See all</a>@endif
             </div>
             <div class="card divide-y divide-neutral-100 overflow-hidden">
                 @forelse ($myReports as $report)
@@ -70,7 +70,7 @@
         <section class="mt-8">
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="section-title">Needs attention</h2>
-                <a href="{{ route('report.index') }}" class="text-sm font-medium text-forest-800">Open queue</a>
+                <a href="{{ route('report.index') }}" class="text-sm font-medium text-brand">Open queue</a>
             </div>
             <div class="card divide-y divide-neutral-100 overflow-hidden">
                 @forelse ($reportQueue as $report)
@@ -82,17 +82,17 @@
         </section>
     @endisset
 
-    {{-- Verifier / management: drop-offs waiting to be weighed --}}
+    {{-- Management: drop-offs waiting to be weighed --}}
     @isset($verificationQueue)
         <section class="mt-8">
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="section-title">Waiting for verification</h2>
-                <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="text-sm font-medium text-forest-800">Verify now</a>
+                <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="text-sm font-medium text-brand">Verify now</a>
             </div>
             <div class="card divide-y divide-neutral-100 overflow-hidden">
                 @forelse ($verificationQueue as $record)
                     <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-neutral-50 sm:px-5">
-                        <span class="icon-box bg-lime-100 text-forest-900"><x-icon name="scale" /></span>
+                        <span class="icon-box bg-lime-100 text-brand"><x-icon name="scale" /></span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-medium text-neutral-900">{{ $record->material_label }} · {{ number_format($record->weight_kg, 1) }} kg</span>
                             <span class="block text-[13px] text-neutral-500">{{ $record->user->household_label }} · {{ $record->created_at->diffForHumans(short: true) }}</span>
@@ -110,7 +110,7 @@
     <section class="mt-8">
         <div class="mb-3 flex items-center justify-between">
             <h2 class="section-title">Community so far</h2>
-            <a href="{{ route('impact') }}" class="text-sm font-medium text-forest-800">Impact board</a>
+            <a href="{{ route('impact') }}" class="text-sm font-medium text-brand">Impact board</a>
         </div>
         <div class="card grid grid-cols-2 divide-neutral-100 sm:grid-cols-4 sm:divide-x">
             @foreach ([
@@ -126,4 +126,18 @@
             @endforeach
         </div>
     </section>
+
+    {{-- Management, demo mode only: wipe everything created during the demo --}}
+    @if (config('wastewise.demo_mode') && $user->role === App\Enums\UserRole::Admin)
+        <section class="card mt-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="card-title">Reset demo</h2>
+                <p class="mt-1 text-sm text-neutral-500">Deletes every report, drop-off and new account, and restores the three demo accounts. Everyone is signed out.</p>
+            </div>
+            <form method="POST" action="{{ route('admin.demo.reset') }}" data-confirm="Reset the demo? Every report, drop-off and account created so far will be deleted. This can't be undone.">
+                @csrf
+                <button class="btn btn-danger w-full sm:w-auto"><x-icon name="refresh" /> Reset demo</button>
+            </form>
+        </section>
+    @endif
 </x-app-layout>

@@ -1,8 +1,20 @@
-{{-- Desktop navigation. Labels change with the user's role. --}}
+{{--
+    Desktop navigation: logo, the main action for the role, pages, then the
+    theme switch and the signed-in user at the bottom.
+--}}
 @props(['user'])
 
-<aside class="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-neutral-200 bg-white px-3 py-5 lg:flex">
+<aside class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-neutral-200 bg-surface px-3 py-5 lg:flex">
     <x-logo class="px-3" />
+
+    {{-- Main action, always in the same place --}}
+    @if (! $user->role->isStaff())
+        <a href="{{ route('report.create') }}" class="btn btn-primary mt-6"><x-icon name="camera" /> Report rubbish</a>
+    @elseif ($user->role->canVerifyRecycling())
+        <a href="{{ route('recycling.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="scale" /> Verify drop-offs</a>
+    @else
+        <a href="{{ route('report.index', ['status' => 'pending']) }}" class="btn btn-primary mt-6"><x-icon name="list" /> Open queue</a>
+    @endif
 
     <nav class="mt-6 flex flex-1 flex-col gap-0.5" aria-label="Main">
         <a href="{{ route('dashboard') }}" class="nav-link" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
@@ -12,7 +24,7 @@
             <x-icon name="report" /> {{ $user->role->canHandleReports() ? 'Report queue' : 'My reports' }}
         </a>
         <a href="{{ route('recycling.index') }}" class="nav-link" @if (request()->routeIs('recycling.index', 'recycling.create')) aria-current="page" @endif>
-            <x-icon name="recycle" /> {{ $user->role->canVerifyRecycling() ? 'Verify recycling' : 'Recycling' }}
+            <x-icon name="recycle" /> Recycling
         </a>
         <a href="{{ route('recycling.guide') }}" class="nav-link" @if (request()->routeIs('recycling.guide')) aria-current="page" @endif>
             <x-icon name="search" /> Recycling guide
@@ -27,14 +39,11 @@
                 <x-icon name="list" /> Guide list
             </a>
         @endcan
+    </nav>
 
-        @unless ($user->role->isStaff())
-            <a href="{{ route('report.create') }}" class="btn btn-primary mt-6">
-                <x-icon name="camera" /> Report rubbish
-            </a>
-        @endunless
-
-        <div class="mt-auto flex items-center gap-3 rounded-xl p-2 hover:bg-neutral-50">
+    <div class="space-y-3 border-t border-neutral-200 pt-4">
+        <x-theme-switcher class="ml-2" />
+        <div class="flex items-center gap-3 rounded-xl p-2 hover:bg-neutral-50">
             <x-avatar :user="$user" />
             <a href="{{ route('profile.edit') }}" class="min-w-0 flex-1">
                 <span class="block truncate text-sm font-medium text-neutral-900">{{ $user->name }}</span>
@@ -45,5 +54,5 @@
                 <button class="btn btn-ghost btn-icon btn-sm" title="Sign out" aria-label="Sign out"><x-icon name="logout" /></button>
             </form>
         </div>
-    </nav>
+    </div>
 </aside>

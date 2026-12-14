@@ -6,7 +6,6 @@ enum UserRole: string
 {
     case Resident = 'resident';
     case Cleaner = 'cleaner';
-    case Verifier = 'verifier';
     case Admin = 'admin';
 
     public function label(): string
@@ -14,7 +13,6 @@ enum UserRole: string
         return match ($this) {
             self::Resident => 'Resident',
             self::Cleaner => 'Cleaner',
-            self::Verifier => 'Recycling verifier',
             self::Admin => 'Management',
         };
     }
@@ -29,10 +27,11 @@ enum UserRole: string
 
     /**
      * Whether this role can verify recycling drop-off weights.
+     * Management weighs drop-offs at the collection point.
      */
     public function canVerifyRecycling(): bool
     {
-        return in_array($this, [self::Verifier, self::Admin], true);
+        return $this === self::Admin;
     }
 
     public function isStaff(): bool

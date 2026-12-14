@@ -5,6 +5,33 @@
  * from a Blade view which behaviour applies to which element.
  */
 
+/* Theme --------------------------------------------------------------------
+ * <div data-theme-switcher> <button data-theme-option="system|light|dark"> </div>
+ * Saves the choice in localStorage. "system" follows the device setting, even
+ * if it changes while the page is open. The initial theme is applied by an
+ * inline script in components/head.blade.php so the page never flashes.
+ */
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme(theme) {
+    const dark = theme === 'dark' || (theme === 'system' && systemDark.matches);
+    document.documentElement.classList.toggle('dark', dark);
+    document.querySelectorAll('[data-theme-option]').forEach((option) => {
+        option.setAttribute('aria-checked', String(option.dataset.themeOption === theme));
+    });
+}
+
+const currentTheme = () => localStorage.getItem('theme') ?? 'system';
+
+document.querySelectorAll('[data-theme-option]').forEach((option) => {
+    option.addEventListener('click', () => {
+        localStorage.setItem('theme', option.dataset.themeOption);
+        applyTheme(option.dataset.themeOption);
+    });
+});
+systemDark.addEventListener('change', () => applyTheme(currentTheme()));
+applyTheme(currentTheme());
+
 /* Flash message ------------------------------------------------------------
  * <div data-flash> ... <button data-flash-close>
  * Hides itself after a few seconds, or when the close button is pressed.
@@ -41,44 +68,81 @@ document.querySelectorAll('[data-demo-email]').forEach((button) => {
 
 /* Photo picker -------------------------------------------------------------
  * <div data-photo-picker data-max="3">
- *   <input type="file" multiple>
+ *   <button data-photo-camera>                    "Take photo"
+ *   <input type="file" name="photos[]" multiple>  "Upload" (the input that is submitted)
+ *   <input type="file" capture data-photo-capture> opens the phone camera
  *   <div data-photo-preview></div>
  *   <label data-photo-consent hidden>...</label>   (optional)
  * </div>
  *
- * Phone cameras produce 3-10 MB photos. Each photo is resized to at most
- * 1600px and re-encoded as JPEG before upload, which keeps uploads fast on
- * mobile data and well under the server's size limit.
+ * "Take photo" opens the camera: the native camera app on phones, or a live
+ * webcam view on laptops. Every photo is resized to at most 1600px and saved
+ * as JPEG before upload, which keeps uploads fast on mobile data.
  */
 const MAX_PHOTO_SIZE = 1600;
+
+/** Draw an image (file or video frame) onto a canvas no bigger than MAX_PHOTO_SIZE and return a JPEG file. */
+async function toJpeg(source, width, height, name) {
+    const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    return new File([blob], name, { type: 'image/jpeg' });
+}
 
 async function compressPhoto(file) {
     try {
         const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(bitmap.width * scale);
-        canvas.height = Math.round(bitmap.height * scale);
-        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
-        const name = file.name.replace(/\.\w+$/, '') + '.jpg';
-
-        return new File([blob], name, { type: 'image/jpeg' });
+        return await toJpeg(bitmap, bitmap.width, bitmap.height, file.name.replace(/\.\w+$/, '') + '.jpg');
     } catch {
         // If the browser can't decode the image, upload the original instead.
         return file;
     }
 }
 
+/** Show a full-screen webcam view. Resolves with a photo, or null if cancelled. */
+async function takeWebcamPhoto() {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'm-auto w-full max-w-xl rounded-3xl bg-surface p-3 backdrop:bg-black/70';
+    dialog.innerHTML = `
+        <video autoplay playsinline muted class="aspect-[4/3] w-full rounded-2xl bg-black object-cover"></video>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" data-cancel class="btn btn-outline">Cancel</button>
+            <button type="button" data-shoot class="btn btn-primary">Capture</button>
+        </div>`;
+    const video = dialog.querySelector('video');
+    video.srcObject = stream;
+    document.body.append(dialog);
+    dialog.showModal();
+
+    return new Promise((resolve) => {
+        const finish = (photo) => {
+            stream.getTracks().forEach((track) => track.stop());
+            dialog.remove();
+            resolve(photo);
+        };
+        dialog.addEventListener('cancel', () => finish(null));
+        dialog.querySelector('[data-cancel]').addEventListener('click', () => finish(null));
+        dialog.querySelector('[data-shoot]').addEventListener('click', async () => {
+            finish(await toJpeg(video, video.videoWidth, video.videoHeight, `photo-${Date.now()}.jpg`));
+        });
+    });
+}
+
 document.querySelectorAll('[data-photo-picker]').forEach((picker) => {
-    const input = picker.querySelector('input[type=file]');
+    const input = picker.querySelector('input[name="photos[]"]');
+    const capture = picker.querySelector('[data-photo-capture]');
     const preview = picker.querySelector('[data-photo-preview]');
     const consent = picker.querySelector('[data-photo-consent]');
     const max = Number(picker.dataset.max || 3);
     let photos = [];
 
-    // Put the current list of photos back into the file input and redraw the previews.
+    // Put the current list of photos into the submitted input and redraw the previews.
     const render = () => {
         const files = new DataTransfer();
         photos.forEach((photo) => files.items.add(photo));
@@ -112,11 +176,35 @@ document.querySelectorAll('[data-photo-picker]').forEach((picker) => {
         }
     };
 
-    input.addEventListener('change', async () => {
-        const picked = Array.from(input.files).filter((file) => file.type.startsWith('image/'));
-        const compressed = await Promise.all(picked.map(compressPhoto));
-        photos = [...photos, ...compressed].slice(0, max);
+    const add = async (files) => {
+        const images = Array.from(files).filter((file) => file.type.startsWith('image/'));
+        photos = [...photos, ...(await Promise.all(images.map(compressPhoto)))].slice(0, max);
         render();
+    };
+
+    input.addEventListener('change', () => add(input.files));
+    capture.addEventListener('change', () => {
+        add(capture.files);
+        capture.value = '';
+    });
+
+    // Phones and tablets get their own camera app; laptops get the webcam view.
+    picker.querySelector('[data-photo-camera]').addEventListener('click', async () => {
+        const hasWebcamApi = navigator.mediaDevices?.getUserMedia;
+        if (!hasWebcamApi || window.matchMedia('(pointer: coarse)').matches) {
+            capture.click();
+            return;
+        }
+        try {
+            const photo = await takeWebcamPhoto();
+            if (photo) {
+                photos = [...photos, photo].slice(0, max);
+                render();
+            }
+        } catch {
+            // No webcam or permission denied: fall back to the file picker.
+            capture.click();
+        }
     });
 });
 

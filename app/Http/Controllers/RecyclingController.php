@@ -14,25 +14,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Recycling drop-offs: residents log them, verifiers confirm the weight.
+ * Recycling drop-offs: residents log them, management confirms the weight.
  */
 class RecyclingController extends Controller
 {
     /**
-     * Residents see their own history and reward. Verifiers see every drop-off,
+     * Residents see their own history and reward. Management sees every drop-off,
      * with the ones waiting for verification first.
      */
     public function index(Request $request): View
     {
         $user = $request->user();
-        $isVerifier = $user->role->canVerifyRecycling();
+        $canVerify = $user->role->canVerifyRecycling();
         $status = RecyclingStatus::tryFrom((string) $request->query('status'));
 
         $records = RecyclingRecord::query()
             ->visibleTo($user)
             ->with(['user:id,name,block_number,house_number', 'photos:id,recycling_record_id'])
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($isVerifier && ! $status, fn ($query) => $query->orderByRaw(
+            ->when($canVerify && ! $status, fn ($query) => $query->orderByRaw(
                 'case when status = ? then 0 else 1 end',
                 [RecyclingStatus::Pending->value],
             ))
@@ -45,7 +45,7 @@ class RecyclingController extends Controller
         return view('recycling.index', [
             'records' => $records,
             'status' => $status,
-            'isVerifier' => $isVerifier,
+            'canVerify' => $canVerify,
             'pendingCount' => RecyclingRecord::query()->visibleTo($user)->where('status', RecyclingStatus::Pending)->count(),
             'totals' => [
                 'verified_kg' => (float) $myVerified->sum('verified_weight_kg'),
@@ -78,11 +78,11 @@ class RecyclingController extends Controller
 
         return redirect()
             ->route('recycling.index')
-            ->with('status', 'Drop-off logged. A verifier will confirm the weight at the collection point.');
+            ->with('status', 'Drop-off logged. Management will confirm the weight at the collection point.');
     }
 
     /**
-     * Confirm a drop-off at the weight the verifier measured, or reject it with a reason.
+     * Confirm a drop-off at the weight management measured, or reject it with a reason.
      * The proposed reward is always calculated from the verified weight.
      */
     public function verify(VerifyRecyclingRecordRequest $request, RecyclingRecord $recycling): RedirectResponse

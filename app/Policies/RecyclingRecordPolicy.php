@@ -14,7 +14,7 @@ class RecyclingRecordPolicy
     }
 
     /**
-     * Only the designated verifier (or management) can confirm a weight, and never their own drop-off.
+     * Only management can confirm a weight, and never for their own drop-off.
      */
     public function verify(User $user, RecyclingRecord $recyclingRecord): bool
     {

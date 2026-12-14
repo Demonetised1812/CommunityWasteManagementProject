@@ -52,11 +52,6 @@ class UserFactory extends Factory
         return $this->staff(UserRole::Cleaner);
     }
 
-    public function verifier(): static
-    {
-        return $this->staff(UserRole::Verifier);
-    }
-
     public function admin(): static
     {
         return $this->staff(UserRole::Admin);

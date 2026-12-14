@@ -26,7 +26,7 @@
             <div class="mt-10 border-t border-neutral-200 pt-6">
                 <p class="text-sm font-medium text-neutral-900">Try a demo account</p>
                 <p class="text-sm text-neutral-500">Each role sees a different version of the app.</p>
-                <div class="mt-3 grid grid-cols-2 gap-2">
+                <div class="mt-3 grid grid-cols-3 gap-2">
                     @foreach ($demoAccounts as $account)
                         <button type="button" class="btn btn-outline btn-sm justify-start" data-demo-email="{{ $account['email'] }}" data-demo-password="{{ config('wastewise.demo_password') }}">
                             {{ $account['role']->label() }}

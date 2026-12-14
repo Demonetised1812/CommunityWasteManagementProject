@@ -6,13 +6,14 @@
 <head>
     <x-head :title="$title" />
 </head>
-<body class="flex min-h-dvh flex-col bg-white">
+<body class="flex min-h-dvh flex-col bg-surface">
     <x-flash />
 
     <header class="border-b border-neutral-200">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <x-logo />
             <nav class="flex items-center gap-1 sm:gap-2">
+                <div class="mr-1 hidden sm:block"><x-theme-switcher /></div>
                 @auth
                     <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm">Open app</a>
                 @else
@@ -33,6 +34,7 @@
             <div class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-neutral-500 sm:flex-row sm:justify-between sm:px-6">
                 <p>{{ config('app.name') }} · {{ config('wastewise.community') }}</p>
                 <p>WasteWise Management Hackathon 2026</p>
+                <div class="mt-2 sm:hidden"><x-theme-switcher /></div>
             </div>
         </footer>
     @endunless

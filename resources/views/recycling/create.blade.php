@@ -1,11 +1,11 @@
 {{--
     Log a recycling drop-off. The reward shown is an estimate; the real one is
-    calculated from the weight the verifier measures.
+    calculated from the weight management measures.
 --}}
 @php($currency = config('wastewise.currency'))
 
 <x-app-layout title="Log recycling" focus>
-    <x-page-header title="Log recycling" description="Bring it to the collection point. A verifier weighs it and confirms your reward." :back="route('recycling.index')" />
+    <x-page-header title="Log recycling" description="Bring it to the collection point. Management weighs it and confirms your reward." :back="route('recycling.index')" />
 
     <form method="POST" action="{{ route('recycling.store') }}" enctype="multipart/form-data" data-reward-estimate data-currency="{{ $currency }}" class="max-w-2xl space-y-8">
         @csrf
@@ -34,20 +34,20 @@
                 </div>
                 <button type="button" data-step="0.5" class="btn btn-outline size-12 shrink-0 px-0" aria-label="More"><x-icon name="plus" /></button>
             </div>
-            @error('weight_kg')<p class="field-error">{{ $message }}</p>@else<p class="hint">A rough guess is fine. The verifier weighs it properly.</p>@enderror
+            @error('weight_kg')<p class="field-error">{{ $message }}</p>@else<p class="hint">A rough guess is fine. It gets weighed properly at the collection point.</p>@enderror
         </section>
 
         <section>
             <h2 class="label">3. Add a photo <span class="font-normal text-neutral-400">(optional)</span></h2>
-            <x-photo-picker label="Add photo" />
+            <x-photo-picker />
         </section>
 
         <div class="flex items-center justify-between rounded-2xl bg-lime-100 p-4">
-            <span class="text-sm text-forest-900">Estimated reward</span>
-            <span class="text-xl font-semibold text-forest-950 tabular-nums" data-reward-output>{{ $currency }} 0.00</span>
+            <span class="text-sm text-brand">Estimated reward</span>
+            <span class="text-xl font-semibold text-brand tabular-nums" data-reward-output>{{ $currency }} 0.00</span>
         </div>
 
-        <div class="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+        <div class="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-surface p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
             <button type="submit" class="btn btn-primary btn-block lg:w-auto lg:px-8">Log drop-off</button>
         </div>
     </form>

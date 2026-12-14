@@ -5,7 +5,7 @@
         :description="$isStaffView ? 'Every report in the community, newest first.' : 'Follow each report until it has been cleared.'">
         @unless ($isStaffView)
             <x-slot:actions>
-                <a href="{{ route('report.create') }}" class="btn btn-primary hidden sm:inline-flex"><x-icon name="plus" /> New report</a>
+                <a href="{{ route('report.create') }}" class="btn btn-primary"><x-icon name="camera" /> Report rubbish</a>
             </x-slot:actions>
         @endunless
     </x-page-header>

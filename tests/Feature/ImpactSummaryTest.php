@@ -38,7 +38,7 @@ class ImpactSummaryTest extends TestCase
     {
         $resident = User::factory()->create();
         $cleaner = User::factory()->cleaner()->create();
-        $verifier = User::factory()->verifier()->create();
+        $management = User::factory()->admin()->create();
         $report = Report::factory()->for($resident)->create();
         $record = RecyclingRecord::factory()->for($resident)->create(['material_type' => 'paper', 'weight_kg' => 4.0]);
 
@@ -48,7 +48,7 @@ class ImpactSummaryTest extends TestCase
         $this->assertEquals(0.0, $before['verified_kg']);
 
         $this->actingAs($cleaner)->patch(route('report.status', $report), ['status' => 'resolved']);
-        $this->actingAs($verifier)->patch(route('recycling.verify', $record), ['decision' => 'verify', 'verified_weight_kg' => 3.5]);
+        $this->actingAs($management)->patch(route('recycling.verify', $record), ['decision' => 'verify', 'verified_weight_kg' => 3.5]);
 
         $after = app(ImpactSummary::class)->build();
         $this->assertSame(1, $after['reports_resolved']);

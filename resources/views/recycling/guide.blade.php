@@ -25,16 +25,16 @@
             @if ($result->isMatched())
                 @php($item = $result->item)
                 <div @class(['rounded-3xl p-6', 'bg-lime-200' => $item->accepted, 'bg-red-50' => ! $item->accepted])>
-                    <p @class(['text-sm font-medium', 'text-forest-800' => $item->accepted, 'text-red-800' => ! $item->accepted])>
+                    <p @class(['text-sm font-medium', 'text-brand' => $item->accepted, 'text-red-800' => ! $item->accepted])>
                         {{ $item->accepted ? 'Yes, recycle it' : 'Not recyclable here' }}
                     </p>
                     <h2 class="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{{ $item->name }}</h2>
                     <dl class="mt-4 grid gap-3 sm:grid-cols-2">
-                        <div class="rounded-2xl bg-white/70 p-4">
+                        <div class="rounded-2xl bg-surface/70 p-4">
                             <dt class="text-[13px] text-neutral-500">Where it goes</dt>
                             <dd class="mt-0.5 font-medium text-neutral-900">{{ $item->bin }}</dd>
                         </div>
-                        <div class="rounded-2xl bg-white/70 p-4">
+                        <div class="rounded-2xl bg-surface/70 p-4">
                             <dt class="text-[13px] text-neutral-500">Material</dt>
                             <dd class="mt-0.5 font-medium text-neutral-900">{{ $item->material_label }}</dd>
                         </div>
@@ -81,7 +81,7 @@
                     <ul class="divide-y divide-neutral-100 border-t border-neutral-100">
                         @foreach ($group as $item)
                             <li class="flex items-start gap-3 px-5 py-3.5">
-                                <span @class(['mt-0.5 grid size-5 shrink-0 place-items-center rounded-full', 'bg-lime-300 text-forest-900' => $item->accepted, 'bg-red-100 text-red-700' => ! $item->accepted])>
+                                <span @class(['mt-0.5 grid size-5 shrink-0 place-items-center rounded-full', 'bg-lime-300 text-brand' => $item->accepted, 'bg-red-100 text-red-700' => ! $item->accepted])>
                                     <x-icon :name="$item->accepted ? 'check' : 'x'" class="size-3" />
                                 </span>
                                 <div class="min-w-0">
