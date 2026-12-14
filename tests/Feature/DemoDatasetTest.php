@@ -26,6 +26,23 @@ class DemoDatasetTest extends TestCase
         $this->assertGreaterThan(0, Report::count());
     }
 
+    public function test_the_if_empty_option_never_wipes_existing_data(): void
+    {
+        $user = User::factory()->create();
+
+        $this->artisan('demo:reset', ['--if-empty' => true])->assertSuccessful();
+
+        $this->assertSame(1, User::count());
+        $this->assertTrue($user->exists);
+    }
+
+    public function test_the_if_empty_option_seeds_a_new_database(): void
+    {
+        $this->artisan('demo:reset', ['--if-empty' => true])->assertSuccessful();
+
+        $this->assertDatabaseHas('users', ['email' => 'resident@demo.test']);
+    }
+
     public function test_the_reset_command_refuses_to_run_in_production(): void
     {
         $this->app->detectEnvironment(fn (): string => 'production');

@@ -194,14 +194,7 @@ Vercel containers have no shared, persistent disk, so the app keeps everything i
    | `WASTEWISE_DEMO_MODE` | `true` for Demo Day, `false` for a real pilot      |
    | `WASTEWISE_AI_API_KEY` | Your Gemini key. Mark it **Sensitive**. See [the guide AI](#what-the-guide-ai-runs-on) |
 
-5. **Create the tables** from your machine, pointing at the same database. Migrations run as a release step, never on container start:
-
-   ```bash
-   DB_CONNECTION=pgsql DB_URL="postgresql://..." php artisan migrate --force
-   DB_CONNECTION=pgsql DB_URL="postgresql://..." php artisan demo:reset --force   # optional demo data
-   ```
-
-   (PowerShell: set `$env:DB_CONNECTION="pgsql"` and `$env:DB_URL="..."` first.)
+5. **Nothing to run for the database.** When the container starts, [`docker/start.sh`](docker/start.sh) applies any missing migrations, and in demo mode it loads the demo data into an empty database. A database that already has accounts is never wiped.
 
 6. **Deploy.** Laravel's health check is at `/up`.
 
