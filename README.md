@@ -71,16 +71,17 @@ Only the item description is sent to the AI model: never account details, househ
 
 #### What the guide AI runs on
 
-Out of the box, **no AI API is called.** With `WASTEWISE_AI_API_KEY` empty, the guide uses built-in keyword and phrase matching against the list, which handles everyday descriptions well.
+The guide uses **Google Gemini's free tier** (`gemini-3.5-flash-lite`) through Gemini's OpenAI-compatible API. Without a key, **no AI API is called** and the guide uses built-in keyword and phrase matching against the list, which handles everyday descriptions well. If Gemini is slow, rate-limited or down, the guide falls back to the same keyword matching and says so.
 
-Set the key and the guide also asks an LLM to pick the right item from the list. It works with **any OpenAI-compatible chat completions API**: you only set a base URL, a key and a model name.
+| Setting                 | Default                                                    |
+| ----------------------- | ---------------------------------------------------------- |
+| `WASTEWISE_AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai`  |
+| `WASTEWISE_AI_MODEL`    | `gemini-3.5-flash-lite`                                    |
+| `WASTEWISE_AI_API_KEY`  | _empty_ (get a free key at [Google AI Studio](https://aistudio.google.com/apikey)) |
 
-| Provider                    | `WASTEWISE_AI_BASE_URL`                                    | Example `WASTEWISE_AI_MODEL` |
-| --------------------------- | ---------------------------------------------------------- | ---------------------------- |
-| OpenAI (default)            | `https://api.openai.com/v1`                                | `gpt-4o-mini`                |
-| Google Gemini (free tier)   | `https://generativelanguage.googleapis.com/v1beta/openai`  | `gemini-2.0-flash`           |
-| Groq (free tier)            | `https://api.groq.com/openai/v1`                           | `llama-3.1-8b-instant`       |
-| Vercel AI Gateway           | `https://ai-gateway.vercel.sh/v1`                          | `openai/gpt-4o-mini`         |
+Any other OpenAI-compatible provider works by changing these three values.
+
+**Keeping the key secret.** The key lives only in the host's environment (a _Sensitive_ variable on Vercel), never in the repository or the Docker image. The app sends it only in the `Authorization` header, only over HTTPS, and refuses to use the AI over plain HTTP. Errors from the provider are logged as an error type and status code only, never the message, and debug mode is forced off in production so error pages can't show configuration. `tests/Feature/AiKeySecurityTest.php` checks each of these.
 
 The model only ever chooses an id from the saved list. The answer the resident sees (bin and preparation) always comes from the database.
 
@@ -156,8 +157,8 @@ This wipes reports, drop-offs, photos, the guide list and accounts, then reloads
 | `WASTEWISE_COMMUNITY`       | `Desa Mentari`              | Community name.                                                                            |
 | `WASTEWISE_DEMO_MODE`       | `true`                      | Shows demo labels and one-tap demo accounts. Set `false` for a real pilot.                  |
 | `WASTEWISE_AI_API_KEY`      | _empty_                     | Key for any **OpenAI-compatible** chat completions API. Leave empty to use keyword matching only. |
-| `WASTEWISE_AI_BASE_URL`     | `https://api.openai.com/v1` | Endpoint base URL. Works with any compatible provider or a local model server.             |
-| `WASTEWISE_AI_MODEL`        | `gpt-4o-mini`               | Model name sent to the endpoint.                                                           |
+| `WASTEWISE_AI_BASE_URL`     | Gemini (see below)          | Endpoint base URL. Works with any OpenAI-compatible provider over HTTPS.                   |
+| `WASTEWISE_AI_MODEL`        | `gemini-3.5-flash-lite`     | Model name sent to the endpoint.                                                           |
 | `WASTEWISE_AI_TIMEOUT`      | `8`                         | Seconds before the guide gives up and falls back.                                          |
 
 Materials, **sample reward rates**, report categories, blocks and upload limits live in [`config/wastewise.php`](config/wastewise.php).
@@ -191,7 +192,7 @@ Vercel containers have no shared, persistent disk, so the app keeps everything i
    | `SESSION_DRIVER`      | `database`                                         |
    | `CACHE_STORE`         | `database`                                         |
    | `WASTEWISE_DEMO_MODE` | `true` for Demo Day, `false` for a real pilot      |
-   | `WASTEWISE_AI_*`      | Optional, see [the guide AI](#what-the-guide-ai-runs-on) |
+   | `WASTEWISE_AI_API_KEY` | Your Gemini key. Mark it **Sensitive**. See [the guide AI](#what-the-guide-ai-runs-on) |
 
 5. **Create the tables** from your machine, pointing at the same database. Migrations run as a release step, never on container start:
 
@@ -234,7 +235,7 @@ flowchart LR
     C[Cleaner] -->|update status| RC
     V[Verifier] -->|verify weight| YC
     GC --> M[RecyclingGuideMatcher]
-    M -->|description only| AI[(OpenAI-compatible API)]
+    M -->|description only| AI[(Gemini API)]
     M -.->|unavailable| KW[Keyword fallback]
     RC & YC --> DB[(SQLite / Postgres)]
     DB --> IS[ImpactSummary] --> IB[/impact board/]
@@ -318,7 +319,7 @@ app/
 config/wastewise.php                     Materials, sample rates, categories, AI settings
 resources/views/                         Blade pages and components (components/ holds the design system)
 resources/css/app.css                    Tailwind theme and component classes
-tests/Feature/                           37 feature tests
+tests/Feature/                           41 feature tests
 Dockerfile, Caddyfile, vercel.json       Container deployment for Vercel
 ```
 
@@ -340,7 +341,7 @@ Registration can't create staff accounts, sign-in is rate-limited, and every sta
 php artisan test
 ```
 
-**37 feature tests** cover the workflows in the project plan, including:
+**41 feature tests** cover the workflows in the project plan, including:
 
 - Opening the app: the landing page links to both workflows, signed-in users go to their dashboard, every role's dashboard renders.
 - **Updating a ticket:** a cleaner moves a report to resolved, and the resident sees the latest status, note and handler. Residents can't change a status or see another household's reports or photos.

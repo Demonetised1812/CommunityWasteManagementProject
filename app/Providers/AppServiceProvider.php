@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Debug mode shows detailed error pages that can expose configuration
+        // and secrets. Never allow it in production, even if APP_DEBUG is set.
+        if ($this->app->isProduction()) {
+            config(['app.debug' => false]);
+        }
     }
 }

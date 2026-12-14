@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\GuideItem;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +17,9 @@ use Throwable;
  * Only the description and the list of item names are ever sent to the AI
  * model: no account, household or photo data. If the model is not configured
  * or fails, local keyword matching is used instead.
+ *
+ * The API key is only ever sent in the Authorization header, only over HTTPS,
+ * and is never logged or shown to users.
  */
 class RecyclingGuideMatcher
 {
@@ -38,7 +42,12 @@ class RecyclingGuideMatcher
             try {
                 return $this->matchWithAi($query, $items);
             } catch (Throwable $exception) {
-                Log::warning('Recycling guide AI unavailable, using keyword matching.', ['error' => $exception->getMessage()]);
+                // Log the error type and HTTP status only. Exception messages can
+                // include request or response details, so they are never logged.
+                Log::warning('Recycling guide AI unavailable, using keyword matching.', [
+                    'error' => class_basename($exception),
+                    'status' => $exception instanceof RequestException ? $exception->response->status() : null,
+                ]);
 
                 return $this->matchWithKeywords($query, $items, aiUnavailable: true);
             }
@@ -47,9 +56,15 @@ class RecyclingGuideMatcher
         return $this->matchWithKeywords($query, $items, aiUnavailable: false);
     }
 
+    /**
+     * The AI is only used when it is switched on, a key is set, and the
+     * endpoint uses HTTPS, so the key can never travel unencrypted.
+     */
     public function aiIsConfigured(): bool
     {
-        return config('wastewise.ai.enabled') && filled(config('wastewise.ai.api_key'));
+        return config('wastewise.ai.enabled')
+            && filled(config('wastewise.ai.api_key'))
+            && str_starts_with((string) config('wastewise.ai.base_url'), 'https://');
     }
 
     /**
@@ -66,11 +81,26 @@ class RecyclingGuideMatcher
             ->post('/chat/completions', [
                 'model' => config('wastewise.ai.model'),
                 'temperature' => 0,
-                'response_format' => ['type' => 'json_object'],
+                // Structured output: the model must reply in exactly this shape.
+                'response_format' => [
+                    'type' => 'json_schema',
+                    'json_schema' => [
+                        'name' => 'guide_match',
+                        'schema' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'match_id' => ['type' => 'integer'],
+                                'candidate_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                                'confidence' => ['type' => 'string', 'enum' => ['high', 'low']],
+                            ],
+                            'required' => ['match_id', 'candidate_ids', 'confidence'],
+                        ],
+                    ],
+                ],
                 'messages' => [
                     [
                         'role' => 'system',
-                        'content' => "You match a household item description to a recycling guide list. Reply with JSON only: {\"match_id\": number|null, \"candidate_ids\": number[], \"confidence\": \"high\"|\"low\"}. Use match_id only when one list item clearly describes the same thing (confidence high). If two or more items could fit, set match_id null and list up to 3 candidate_ids. If nothing fits, return match_id null and an empty candidate_ids array. Never invent ids.\n\nList:\n{$catalogue}",
+                        'content' => "You match a household item description to a recycling guide list. Reply with JSON only: {\"match_id\": number, \"candidate_ids\": number[], \"confidence\": \"high\"|\"low\"}. Use match_id only when one list item clearly describes the same thing (confidence high). If two or more items could fit, set match_id to 0 and list up to 3 candidate_ids. If nothing fits, set match_id to 0 and return an empty candidate_ids array. Never invent ids.\n\nList:\n{$catalogue}",
                     ],
                     ['role' => 'user', 'content' => $query],
                 ],
@@ -80,7 +110,8 @@ class RecyclingGuideMatcher
         $decoded = json_decode((string) $response->json('choices.0.message.content'), true, flags: JSON_THROW_ON_ERROR);
 
         $byId = $items->keyBy('id');
-        $matchId = $decoded['match_id'] ?? null;
+        // 0 (or null) means "no single match".
+        $matchId = empty($decoded['match_id']) ? null : $decoded['match_id'];
         $candidates = collect($decoded['candidate_ids'] ?? [])
             ->map(fn (mixed $id): ?GuideItem => $byId->get((int) $id))
             ->filter()

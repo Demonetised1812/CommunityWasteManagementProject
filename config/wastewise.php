@@ -92,11 +92,14 @@ return [
     |
     */
 
+    // Defaults to Google Gemini's free tier through its OpenAI-compatible API.
+    // The key is a secret: set WASTEWISE_AI_API_KEY only as a host environment
+    // variable (e.g. a Sensitive variable on Vercel), never in a committed file.
     'ai' => [
         'enabled' => (bool) env('WASTEWISE_AI_ENABLED', true),
-        'base_url' => env('WASTEWISE_AI_BASE_URL', 'https://api.openai.com/v1'),
+        'base_url' => env('WASTEWISE_AI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta/openai'),
         'api_key' => env('WASTEWISE_AI_API_KEY'),
-        'model' => env('WASTEWISE_AI_MODEL', 'gpt-4o-mini'),
+        'model' => env('WASTEWISE_AI_MODEL', 'gemini-3.5-flash-lite'),
         'timeout' => (int) env('WASTEWISE_AI_TIMEOUT', 8),
     ],
 
