@@ -193,7 +193,7 @@
 
                     <!-- Submit Button -->
                     <button
-                        type="button"
+                        type="submit"
                         class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-xl p-4 transition-colors">
 
                         Submit Report
@@ -207,6 +207,36 @@
 
         </dialog>
 
+        <dialog id="reportSuccessModal"
+            aria-labelledby="reportSuccessTitle"
+            aria-describedby="reportSuccessMessage"
+            class="m-auto w-[calc(100%-2rem)] max-w-60 rounded-3xl p-5 text-center shadow-xl backdrop:bg-black/50">
+
+            <div class="flex flex-col items-center gap-3">
+                <svg aria-hidden="true" viewBox="0 0 64 64" class="size-20 text-green-700">
+                    <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3" />
+                    <path d="m18 33 9 9 20-21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" />
+                </svg>
+
+                <h2 id="reportSuccessTitle" class="text-xl font-semibold text-green-700">
+                    Thank You!
+                </h2>
+
+                <p id="reportSuccessMessage" class="text-sm text-gray-700">
+                    Your report has been submitted successfully.
+                </p>
+
+                <button
+                    type="button"
+                    autofocus
+                    onclick="document.getElementById('reportSuccessModal').close()"
+                    class="mt-1 rounded-sm bg-green-700 px-3 py-1 text-sm text-white hover:bg-green-800">
+                    OK
+                </button>
+            </div>
+
+        </dialog>
+
     </div>
 
 
@@ -215,6 +245,8 @@
 
         // Get HTML elements
         const reportModal = document.getElementById('reportModal');
+        const reportSuccessModal = document.getElementById('reportSuccessModal');
+        const reportForm = document.getElementById('reportForm');
 
         const photoInput = document.getElementById('reportPhotos');
 
@@ -223,6 +255,11 @@
         const addPhotosButton = document.getElementById('addPhotosButton');
 
         const addMorePhotosButton = document.getElementById('addMorePhotosButton');
+
+        reportForm.addEventListener('submit', function (event) {
+            reportModal.close();
+            reportSuccessModal.showModal();
+        });
 
 
         // Store selected photos
