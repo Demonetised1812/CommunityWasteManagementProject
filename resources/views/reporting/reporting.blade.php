@@ -193,7 +193,7 @@
 
                     <!-- Submit Button -->
                     <button
-                        type="button"
+                        type="submit"
                         class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-xl p-4 transition-colors">
 
                         Submit Report
