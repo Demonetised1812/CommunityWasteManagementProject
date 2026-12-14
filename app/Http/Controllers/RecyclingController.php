@@ -31,8 +31,6 @@ class RecyclingController extends Controller
         $materialType = $request->input('material_type');
         $weight = $request->input('weight_kg');
         $photos = $request->file('photos');
-
-        return redirect()->back();
     }
 
     /**

@@ -31,8 +31,6 @@ class ReportController extends Controller
         $blockNum = $request->input('block_num');
         $comments = $request->input('comments');
         $photos = $request->file('photos');
-
-        return redirect()->back();
     }
 
     /**
