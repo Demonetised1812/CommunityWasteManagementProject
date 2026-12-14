@@ -6,4 +6,248 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #effaf3;
+    --color-brand-100: #d8f3e1;
+    --color-brand-200: #b3e6c6;
+    --color-brand-300: #80d2a3;
+    --color-brand-400: #4bb77c;
+    --color-brand-500: #289b60;
+    --color-brand-600: #1a7d4c;
+    --color-brand-700: #16643f;
+    --color-brand-800: #145034;
+    --color-brand-900: #11422c;
+    --color-brand-950: #082518;
+
+    --color-canvas: #f5f6f3;
+    --color-ink: #17201b;
+
+    --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 1px 1px rgb(16 24 20 / 0.03);
+    --shadow-pop: 0 12px 32px -12px rgb(16 24 20 / 0.25), 0 2px 6px rgb(16 24 20 / 0.06);
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-canvas text-ink antialiased;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ---------- Buttons ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition select-none disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn svg {
+        @apply size-4 shrink-0;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-card hover:bg-brand-700 active:bg-brand-800;
+    }
+    .btn-secondary {
+        @apply border border-zinc-200 bg-white text-zinc-800 shadow-card hover:border-zinc-300 hover:bg-zinc-50;
+    }
+    .btn-ghost {
+        @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900;
+    }
+    .btn-danger {
+        @apply border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
+    }
+    .btn-dark {
+        @apply bg-zinc-900 text-white hover:bg-zinc-800;
+    }
+    .btn-sm {
+        @apply rounded-md px-2.5 py-1.5 text-xs;
+    }
+    .btn-lg {
+        @apply px-5 py-3 text-base;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+        @apply rounded-2xl border border-zinc-200/80 bg-white shadow-card;
+    }
+    .card-header {
+        @apply flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4;
+    }
+    .card-title {
+        @apply text-sm font-semibold text-zinc-900;
+    }
+    .card-body {
+        @apply p-5;
+    }
+
+    /* ---------- Forms ---------- */
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-zinc-800;
+    }
+    .hint {
+        @apply mt-1.5 text-xs text-zinc-500;
+    }
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+    .input {
+        @apply block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 shadow-card transition placeholder:text-zinc-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+    }
+    .input[aria-invalid='true'] {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+    }
+    select.input {
+        appearance: none;
+        padding-right: 2.25rem;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2371717a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.6rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25rem;
+    }
+    .checkbox {
+        @apply size-4 rounded border-zinc-300 text-brand-600 accent-brand-600;
+    }
+
+    /* ---------- Choice chips (radio cards) ---------- */
+    .choice {
+        @apply relative flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 has-checked:border-brand-500 has-checked:bg-brand-50 has-checked:text-brand-900 has-checked:ring-4 has-checked:ring-brand-500/10 has-focus-visible:ring-4 has-focus-visible:ring-brand-500/25;
+    }
+    .choice input {
+        @apply sr-only;
+    }
+
+    /* ---------- Badges ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+    }
+    .badge-dot {
+        @apply size-1.5 rounded-full bg-current;
+    }
+    .badge-amber {
+        @apply bg-amber-50 text-amber-800 ring-amber-600/20;
+    }
+    .badge-sky {
+        @apply bg-sky-50 text-sky-800 ring-sky-600/20;
+    }
+    .badge-emerald {
+        @apply bg-brand-50 text-brand-800 ring-brand-600/20;
+    }
+    .badge-rose {
+        @apply bg-rose-50 text-rose-700 ring-rose-600/20;
+    }
+    .badge-zinc {
+        @apply bg-zinc-100 text-zinc-700 ring-zinc-500/15;
+    }
+    .badge-violet {
+        @apply bg-violet-50 text-violet-700 ring-violet-600/20;
+    }
+
+    /* ---------- Tables ---------- */
+    .table {
+        @apply w-full text-left text-sm;
+    }
+    .table thead th {
+        @apply border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-xs font-medium tracking-wide text-zinc-500 uppercase;
+    }
+    .table tbody td {
+        @apply border-b border-zinc-100 px-5 py-3.5 align-middle text-zinc-700;
+    }
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+    .table tbody tr.row-link {
+        @apply cursor-pointer transition hover:bg-zinc-50;
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav-link {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900;
+    }
+    .nav-link svg {
+        @apply size-[1.15rem] text-zinc-400 transition;
+    }
+    .nav-link[aria-current='page'] {
+        @apply bg-white text-zinc-900 shadow-card ring-1 ring-zinc-200/80;
+    }
+    .nav-link[aria-current='page'] svg {
+        @apply text-brand-600;
+    }
+    .nav-section {
+        @apply px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold tracking-wider text-zinc-400 uppercase;
+    }
+    .tab-link {
+        @apply flex flex-1 flex-col items-center gap-1 py-2 text-[0.68rem] font-medium text-zinc-500;
+    }
+    .tab-link svg {
+        @apply size-5;
+    }
+    .tab-link[aria-current='page'] {
+        @apply text-brand-700;
+    }
+
+    /* ---------- Segmented filters ---------- */
+    .segmented {
+        @apply inline-flex items-center gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1;
+    }
+    .segment {
+        @apply inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-600 transition hover:text-zinc-900;
+    }
+    .segment[aria-current='true'] {
+        @apply bg-white text-zinc-900 shadow-card;
+    }
+    .segment-count {
+        @apply rounded-full bg-zinc-200/70 px-1.5 text-xs text-zinc-600 tabular-nums;
+    }
+
+    /* ---------- Misc ---------- */
+    .link {
+        @apply font-medium text-brand-700 underline-offset-4 hover:underline;
+    }
+    .kbd-pill {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800;
+    }
+    .progress {
+        @apply h-2 w-full overflow-hidden rounded-full bg-zinc-100;
+    }
+    .progress > span {
+        @apply block h-full rounded-full bg-brand-500 transition-[width] duration-700;
+    }
+    .icon-tile {
+        @apply grid size-9 shrink-0 place-items-center rounded-xl;
+    }
+    .icon-tile svg {
+        @apply size-[1.15rem];
+    }
+}
+
+@layer utilities {
+    .pb-safe {
+        padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+    }
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.toast-enter {
+    animation: toast-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
 }

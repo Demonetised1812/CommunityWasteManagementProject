@@ -1,0 +1,104 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Community
+    |--------------------------------------------------------------------------
+    |
+    | The community this deployment serves and the blocks residents can pick
+    | when they register or file a waste report.
+    |
+    */
+
+    'community' => env('WASTEWISE_COMMUNITY', 'Desa Mentari'),
+
+    'blocks' => range(1, 10),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Mode
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, the interface labels all figures as demo data, the login
+    | screen offers one-tap demo accounts and management can restore the
+    | starting dataset. Disable this for a real pilot.
+    |
+    */
+
+    'demo_mode' => (bool) env('WASTEWISE_DEMO_MODE', true),
+
+    'demo_password' => 'password',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Recyclable Materials & Sample Reward Rates
+    |--------------------------------------------------------------------------
+    |
+    | Rates are in RM per verified kilogram. They are SAMPLE rates used until
+    | the reward arrangement with the recycling partner has been agreed.
+    |
+    */
+
+    'currency' => 'RM',
+
+    'materials' => [
+        'paper' => ['label' => 'Paper & cardboard', 'rate' => 0.20],
+        'plastic' => ['label' => 'Plastic', 'rate' => 0.30],
+        'metal' => ['label' => 'Aluminium & metal', 'rate' => 1.50],
+        'glass' => ['label' => 'Glass', 'rate' => 0.10],
+        'e_waste' => ['label' => 'E-waste', 'rate' => 0.80],
+        'cooking_oil' => ['label' => 'Used cooking oil', 'rate' => 1.00],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Waste Report Categories
+    |--------------------------------------------------------------------------
+    */
+
+    'report_categories' => [
+        'illegal_dumping' => 'Illegal dumping',
+        'overflowing_bin' => 'Overflowing bin',
+        'missed_collection' => 'Missed collection',
+        'bulky_waste' => 'Bulky waste',
+        'other' => 'Other',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Uploads
+    |--------------------------------------------------------------------------
+    |
+    | Photos are stored on the private "local" disk and only served to the
+    | reporter and staff through an authorised route.
+    |
+    */
+
+    'uploads' => [
+        'disk' => 'local',
+        'max_photos' => 4,
+        'max_kilobytes' => 5120,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Recycling Guide
+    |--------------------------------------------------------------------------
+    |
+    | Any OpenAI-compatible chat completions endpoint can be used. When no key
+    | is configured, or the service fails, the guide falls back to local
+    | keyword matching and residents can still browse the full list.
+    |
+    */
+
+    'ai' => [
+        'enabled' => (bool) env('WASTEWISE_AI_ENABLED', true),
+        'base_url' => env('WASTEWISE_AI_BASE_URL', 'https://api.openai.com/v1'),
+        'api_key' => env('WASTEWISE_AI_API_KEY'),
+        'model' => env('WASTEWISE_AI_MODEL', 'gpt-4o-mini'),
+        'timeout' => (int) env('WASTEWISE_AI_TIMEOUT', 8),
+    ],
+
+];

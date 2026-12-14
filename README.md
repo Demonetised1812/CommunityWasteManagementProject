@@ -1,58 +1,310 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<h1 align="center">Mentari Waste</h1>
+
+<p align="center"><strong>Report it. Track it. Recycle it, and get credited for it.</strong></p>
+
+<p align="center">A community waste-management app for Desa Mentari: residents, cleaners and recycling verifiers work from one shared record.</p>
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <a href="#why-this-exists">The problem</a> ·
+  <a href="#one-report-three-perspectives">See the flow</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#the-two-minute-demo">Two-minute demo</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#privacy-and-data-boundaries">Privacy</a> ·
+  <a href="#testing">Testing</a>
 </p>
 
-## About Laravel
+<p align="center">Built for the <strong>WasteWise Management Hackathon 2026</strong> · Laravel 13 · PHP 8.4 · Blade · Tailwind CSS 4 · SQLite</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+A resident sees an overflowing bin or a pile of dumped renovation debris. Today they post it in a WhatsApp group, someone forwards it to the cleaning contractor, and nobody can say for sure whether it was handled. The household next door brings sorted recyclables to the collection point every week, and there's no record of it either.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Mentari Waste gives both problems one place. A **waste report** goes from _Pending_ to _In progress_ to _Resolved_, and every step stays visible to the resident who filed it. A **recycling drop-off** is logged in kilograms, a verifier confirms the weight at the collection point, and the household's **proposed reward** is calculated from the verified weight. A public **impact board** adds it all up without showing a single name.
 
-## Learning Laravel
+> **Demo environment.** All households, reports and drop-offs are labelled demo data. Reward rates are **sample rates** until the arrangement with the recycling partner is agreed, and the accepted-materials list is a **sample list** until the partner confirms it. Each of these is labelled in the interface.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| The resident's home                                    | Reporting a problem (phone)                               | The impact board                               |
+| ------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------- |
+| ![Resident dashboard](docs/screenshots/dashboard.png) | ![New waste report on a phone](docs/screenshots/m-new-report.png) | ![Public impact board](docs/screenshots/impact.png) |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Why this exists
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Waste problems in a residential community are small, frequent and very visible: a missed collection, an overflowing bin centre, garden waste dumped on an empty lot. The fix is usually simple. **The hard part is coordination.** Who reported it, who is handling it, and is it done?
 
-## Agentic Development
+Recycling has the opposite problem. The work happens, but it's invisible. Without a record of what each household brings in, there's no way to reward participation, and no way to show the community it's making a difference.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Our Desa Mentari project plan tracks two outcomes: **recycling weight** and **household participation**. Every screen in this app exists to record one of those, or to close the loop on a waste report.
+
+## One report, three perspectives
+
+### A resident spots a problem
+
+1. **Report it in under a minute.** Pick a category (illegal dumping, overflowing bin, missed collection, bulky waste), choose the block, add a landmark and a description. Photos are optional, taken straight from the phone camera.
+2. **Confirm the photo is safe to share.** When photos are attached, the resident confirms that they show no faces, car plates or other personal details.
+3. **Follow it.** Every report gets a reference (`WR-0001`) and a status timeline showing who updated it, when, and the cleaner's note.
+4. **Withdraw it** if it was a mistake, while it's still pending.
+
+### A cleaner resolves it
+
+The cleaner's dashboard puts the **oldest open reports first**. They open a report, see the photos and the household's block and house number, then move it to _In progress_ or _Resolved_ with a note for the resident. The resident's page updates the next time it's opened.
+
+### A verifier confirms recycling
+
+Residents log each drop-off with the material and their estimated weight. At the collection point the verifier weighs it, enters the **measured weight** (which can differ from the resident's estimate) and verifies it. The reward is calculated as `verified kg × sample rate for that material`. A drop-off can also be rejected, for example when it is contaminated with food waste. A rejection needs a note, which the resident sees. Verifiers can't verify their own drop-offs.
+
+| Resident follows progress                                     | Cleaner updates status (phone)                                       | Verifier confirms weights                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
+| ![Report detail and timeline](docs/screenshots/report-detail.png) | ![Cleaner updating a report on a phone](docs/screenshots/m-cleaner-update.png) | ![Verification queue](docs/screenshots/verification.png) |
+
+### "Can I recycle this?"
+
+A resident types _"empty drink can"_ and gets the answer from the **agreed accepted-materials list**: whether it's collected, which bin it goes in, and how to prepare it.
+
+- **Clear match:** shows the saved bin and preparation instructions. The AI only chooses an item from the list; it never writes the instructions itself.
+- **Ambiguous** (e.g. _"bottle"_): offers the closest two or three items to choose from.
+- **Not on the list** (e.g. _"car tyre"_): asks the resident to check with the recycling contact.
+- **AI unavailable:** falls back to built-in keyword matching and says so. The full list can always be browsed.
+
+Only the item description is sent to the AI model: never account details, household information or photos. Management can edit the list in the app.
+
+| Guide result                                   | Guide on a phone                                      | Management dashboard                                         |
+| ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
+| ![Recycling guide match](docs/screenshots/guide.png) | ![Recycling guide on a phone](docs/screenshots/m-guide.png) | ![Management dashboard](docs/screenshots/admin-dashboard.png) |
+
+### The impact board
+
+`/impact` is public and needs no sign-in, so it can go on the Demo Day screen or poster. It shows:
+
+| Figure                        | How it's counted                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Verified recycling (kg)**   | Sum of _verified_ weights only. Pending weight is shown separately; rejected weight is never counted. |
+| **Households taking part**    | Households with at least one verified drop-off, out of registered resident households. A household is a block + house number, so two residents of the same home count **once**. |
+| **Reports resolved**          | Resolved reports out of reports submitted in the period, with average time to resolve.              |
+| **By material**               | Verified kg per material.                                                                            |
+| **Proposed rewards**          | Sum of rewards on verified drop-offs, at sample rates.                                               |
+
+A date range can be applied, and the period is always shown. The board shows totals only, with **no names, addresses or photos**.
+
+## Roles
+
+| Role                   | Demo account          | Can do                                                                                     |
+| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| **Resident**           | `resident@demo.test`  | File and withdraw their own reports, log drop-offs, see their own history and reward.     |
+| **Cleaner**            | `cleaner@demo.test`   | See every report, update status with notes, view report photos.                            |
+| **Recycling verifier** | `verifier@demo.test`  | See every drop-off, verify or reject with a measured weight.                               |
+| **Management**         | `admin@demo.test`     | Everything above, plus edit the accepted-materials list and reset the demo data.           |
+
+The password for every demo account is `password`. The sign-in screen has **one-tap buttons** for each role, so the demo works on a phone without typing. New registrations are always residents; staff roles can't be self-assigned.
+
+## Run locally
+
+Requires **PHP 8.3+** (8.4 recommended) with `pdo_sqlite` and `fileinfo`, **Composer**, and **Node.js 20+**. [Laravel Herd](https://herd.laravel.com) provides all of these on Windows and macOS.
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/Demonetised1812/CommunityWasteManagementProject.git
+cd CommunityWasteManagementProject
 
-php artisan boost:install
+composer install
+cp .env.example .env            # Windows PowerShell: copy .env.example .env
+php artisan key:generate
+
+php artisan migrate --seed      # creates database/database.sqlite and loads the demo dataset
+npm install
+npm run build
+
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open **http://127.0.0.1:8000** and tap a demo account on the sign-in screen.
 
-## Contributing
+For live reload while editing, run `composer run dev` instead of `npm run build` + `php artisan serve`. It starts the server and Vite together.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> **Already ran an older version?** Run `php artisan migrate` and then `php artisan demo:reset`. The migrations work on older local databases too.
 
-## Code of Conduct
+### Restoring the demo data
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The demo should start the same way every time:
 
-## Security Vulnerabilities
+```bash
+php artisan demo:reset
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+This wipes reports, drop-offs, photos, the guide list and accounts, then reloads the labelled starting dataset. Management can do the same from the app with **Reset demo data** in the sidebar, which signs everyone out. The command refuses to run when `APP_ENV=production` unless you pass `--force`.
+
+### Configuration
+
+| Setting                     | Default                     | Effect                                                                                     |
+| --------------------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
+| `APP_NAME`                  | `Mentari Waste`             | Product name shown across the interface.                                                   |
+| `WASTEWISE_COMMUNITY`       | `Desa Mentari`              | Community name.                                                                            |
+| `WASTEWISE_DEMO_MODE`       | `true`                      | Shows demo labels and one-tap accounts, and enables the in-app reset. Set `false` for a real pilot. |
+| `WASTEWISE_AI_API_KEY`      | _empty_                     | Key for any **OpenAI-compatible** chat completions API. Leave empty to use keyword matching only. |
+| `WASTEWISE_AI_BASE_URL`     | `https://api.openai.com/v1` | Endpoint base URL. Works with any compatible provider or a local model server.             |
+| `WASTEWISE_AI_MODEL`        | `gpt-4o-mini`               | Model name sent to the endpoint.                                                           |
+| `WASTEWISE_AI_TIMEOUT`      | `8`                         | Seconds before the guide gives up and falls back.                                          |
+
+Materials, **sample reward rates**, report categories, blocks and upload limits live in [`config/wastewise.php`](config/wastewise.php).
+
+| Material           | Sample rate (RM / verified kg) |
+| ------------------ | ------------------------------ |
+| Paper & cardboard  | 0.20                           |
+| Plastic            | 0.30                           |
+| Aluminium & metal  | 1.50                           |
+| Glass              | 0.10                           |
+| E-waste            | 0.80                           |
+| Used cooking oil   | 1.00                           |
+
+## The two-minute demo
+
+Run `php artisan demo:reset` first. Use a phone, or a desktop browser at phone width. Open the impact board in a second tab: **http://127.0.0.1:8000/impact**.
+
+| Time     | Who          | Do this                                                                                                                                               | Point out                                                  |
+| -------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 0:00     | —            | Show the impact board. Note **2 / 5 reports resolved** and **27.0 kg verified**.                                                                     | Public, anonymous, labelled demo data.                     |
+| 0:15     | Resident     | Sign in with **Resident**. Tap **+** → _Illegal dumping_, Block 3, _"Beside the surau car park"_, a short description, attach a photo, tick the privacy box, **Submit**. | Reference number, private photo, status timeline. |
+| 0:45     | Cleaner      | Sign out, tap **Cleaner**. The new report is in the queue. Open it → **In progress** with _"Crew on the way"_, then **Resolved** with _"Cleared"_.    | Oldest-first queue, notes go to the resident.              |
+| 1:05     | Resident     | Sign back in as **Resident** and open the report.                                                                                                      | Timeline shows both updates and who made them.             |
+| 1:15     | Verifier     | Sign in as **Verifier** → _To verify_. On Aisyah's **Glass 1.8 kg**, enter **1.5** and **Verify**.                                                    | Measured weight wins, reward calculated instantly.         |
+| 1:35     | Resident     | Optional: **Guide** tab → _"empty drink can"_ (clear match), then _"bottle"_ (ambiguous).                                                             | Answers come from the saved list; fallback if AI is down.  |
+| 1:50     | —            | Refresh the impact board: **3 / 6 resolved**, **28.5 kg verified**.                                                                                  | Totals update from real records.                           |
+
+To show the AI fallback, set `WASTEWISE_AI_API_KEY` to an invalid value, ask the guide again, and point out the _"AI service is unavailable"_ notice next to a working answer.
+
+## How it works
+
+```mermaid
+flowchart LR
+    R[Resident] -->|report + photos| RC[ReportController]
+    R -->|log drop-off| YC[RecyclingController]
+    R -->|"Can I recycle this?"| GC[RecyclingGuideController]
+    C[Cleaner] -->|update status| RC
+    V[Verifier] -->|verify weight| YC
+    GC --> M[RecyclingGuideMatcher]
+    M -->|description only| AI[(OpenAI-compatible API)]
+    M -.->|unavailable| KW[Keyword fallback]
+    RC & YC --> DB[(SQLite)]
+    RC -->|private disk| PH[(Photos)]
+    DB --> IS[ImpactSummary] --> IB[/impact board/]
+```
+
+- **Server-rendered.** Laravel 13 with Blade components and Tailwind CSS 4. JavaScript is only used for small enhancements: photo previews, one-tap demo sign-in and the live reward estimate. Every form works without it.
+- **Authorization** is handled by policies (`ReportPolicy`, `RecyclingRecordPolicy`, `GuideItemPolicy`) and a `role:` middleware. Residents can only query their own records.
+- **Photos** are stored on the private `local` disk and served by `PhotoController` only to the uploader and staff. There are no public URLs.
+- **The guide** (`App\Services\RecyclingGuideMatcher`) asks the model to return an item id from the list, validates that id against the database, and falls back to token and phrase scoring if the call fails or returns something invalid.
+- **Impact figures** (`App\Services\ImpactSummary`) are calculated from the records each time the page loads. Nothing is cached or entered by hand.
+
+### Data model
+
+```mermaid
+erDiagram
+    users ||--o{ reports : files
+    users ||--o{ recycling_records : logs
+    reports ||--o{ report_photos : has
+    reports ||--o{ report_status_updates : "timeline"
+    recycling_records ||--o{ recycling_photos : has
+    users ||--o{ report_status_updates : writes
+    users {
+        string name
+        int block_number
+        string house_number
+        string role "resident | cleaner | verifier | admin"
+    }
+    reports {
+        string category
+        int block_number
+        string location_detail
+        text description
+        string status "pending | in_progress | resolved"
+        timestamp resolved_at
+    }
+    recycling_records {
+        string material_type
+        decimal weight_kg "resident estimate"
+        decimal verified_weight_kg "measured"
+        decimal money_earned "proposed reward"
+        string status "pending | verified | rejected"
+    }
+    guide_items {
+        string name
+        string material
+        bool accepted
+        string bin
+        text preparation
+        string keywords
+    }
+```
+
+### Routes
+
+| Route                                | Who            | Purpose                                         |
+| ------------------------------------ | -------------- | ----------------------------------------------- |
+| `/`                                  | Public         | Landing page linking to both workflows          |
+| `/impact`                            | Public         | Anonymous impact board with a date range        |
+| `/login`, `/register`                | Guests         | Sign in (with demo accounts), register a household |
+| `/dashboard`                         | Signed in      | Role-aware home                                 |
+| `/report`, `/report/create`, `/report/{id}` | Signed in | List, file and follow waste reports             |
+| `PATCH /report/{id}/status`          | Cleaner, Management | Update status with a note                  |
+| `/recycling`, `/recycling/create`    | Signed in      | History and reward, or the verification queue   |
+| `PATCH /recycling/{id}/verify`       | Verifier, Management | Verify or reject a drop-off               |
+| `/recycling/guide`                   | Signed in      | "Can I recycle this?"                           |
+| `/admin/guide-items`                 | Management     | Edit the accepted-materials list                |
+| `POST /admin/demo/reset`             | Management     | Restore the demo dataset                        |
+
+### Project structure
+
+```
+app/
+├── Console/Commands/ResetDemoData.php   php artisan demo:reset
+├── Enums/                               UserRole, ReportStatus, RecyclingStatus
+├── Http/Controllers/                    Report, Recycling, Guide, Impact, Photo, Dashboard, Auth, Admin/*
+├── Http/Requests/                       Validation for every form
+├── Models/                              User, Report, ReportStatusUpdate, RecyclingRecord, GuideItem, photos
+├── Policies/                            Who can see and change what
+├── Services/                            RecyclingGuideMatcher, ImpactSummary
+└── Support/DemoDataset.php              Labelled demo accounts and starting records
+config/wastewise.php                     Materials, sample rates, categories, AI settings
+resources/views/                         Blade pages and components (components/ holds the design system)
+resources/css/app.css                    Tailwind theme and component classes
+tests/Feature/                           39 feature tests
+```
+
+## Privacy and data boundaries
+
+| Data                    | Where it goes                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Name, block, house no.  | Visible to the resident and staff only. Needed to route reports and credit drop-offs. Nothing else is collected. |
+| Report photos           | Private disk, served only to the reporter and staff. Residents confirm that photos contain no faces or personal details. |
+| Guide queries           | Only the item description (max 120 characters) and the list of item names are sent to the AI model.      |
+| Impact board            | Aggregates only. No names, addresses or photos, and households are counted once.                          |
+| Demo data               | Fictional people and records, clearly labelled. Don't enter real personal information in a shared demo. |
+
+Registration can't create staff accounts, sign-in is rate-limited, and every staff action is recorded with its author in the report timeline or on the drop-off.
+
+## Testing
+
+```bash
+php artisan test
+```
+
+**39 feature tests** cover the workflows in the project plan, including:
+
+- Opening the app: the landing page links to both workflows, signed-in users go to their dashboard, every role's dashboard renders.
+- **Updating a ticket:** a cleaner moves a report to resolved, and the resident sees the latest status, note and handler. Residents can't change a status or see another household's reports or photos.
+- **Calculating a reward from a verified weight:** 2.0 kg of metal verified at RM 1.50/kg gives RM 3.00, even when the resident logged 2.4 kg. Rejections need a note and earn nothing; records can't be verified twice.
+- **Impact totals:** a household with two drop-offs is counted once, an unverified weight is excluded, and resolving a report changes the totals. The public page doesn't leak names.
+- **The guide:** clear match, ambiguous description, item missing from the list, a successful AI match that sends only the description, and fallback when the AI service returns an error.
+- **Demo reset:** the command restores the labelled accounts and refuses to run in production; only management can reset from the app.
+
+Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint): `vendor/bin/pint`.
+
+## What's next
+
+- Notify residents by email or WhatsApp when a report changes status.
+- A map pin as well as a landmark, once the block layout is digitised.
+- Replace sample reward rates and the sample guide list with the figures agreed with the recycling partner.
+- Pilot baseline vs. follow-up for one disposal area, shown on the impact board with dates.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT license](https://opensource.org/licenses/MIT).
