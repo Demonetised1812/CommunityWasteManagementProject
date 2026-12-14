@@ -188,7 +188,7 @@ Vercel containers have no shared, persistent disk, so the app keeps everything i
    | `APP_KEY`             | The key from step 2                                |
    | `APP_URL`             | Your Vercel URL, e.g. `https://mentari-waste.vercel.app` |
    | `DB_CONNECTION`       | `pgsql`                                            |
-   | `DB_URL`              | The Postgres connection string                     |
+   | `DATABASE_URL`        | Added automatically when Neon is connected from the Storage tab (or set `DB_URL`) |
    | `SESSION_DRIVER`      | `database`                                         |
    | `CACHE_STORE`         | `database`                                         |
    | `WASTEWISE_DEMO_MODE` | `true` for Demo Day, `false` for a real pilot      |
